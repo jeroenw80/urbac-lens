@@ -471,7 +471,7 @@ window.AppData = {
         }
       },
 
-      footer: '© URBAC Lens · Draait lokaal in je browser · Geen data verlaat je computer · Inhoud bijgewerkt: 2026-12-01',
+      footer: '© URBAC Lens · Draait lokaal in je browser · Geen data verlaat je computer · Inhoud bijgewerkt: 2026-12-18',
 
       // Form labels
       excelLoading: 'ExcelJS nog niet geladen, even wachten…',
@@ -1960,7 +1960,7 @@ window.AppData = {
         }
       },
 
-      footer: '© URBAC Lens · Runs locally in your browser · No data leaves your machine · Content updated: 2026-12-01',
+      footer: '© URBAC Lens · Runs locally in your browser · No data leaves your machine · Content updated: 2026-12-18',
 
       excelLoading: 'ExcelJS not loaded yet, please wait…',
 
