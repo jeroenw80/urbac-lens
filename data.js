@@ -21,12 +21,14 @@ window.AppData = {
 
       overviewTitle: "Waar deze tool voor is",
       overviewIntro: "Met deze tool zet je Sentinel-rollen (Azure RBAC) om naar Defender XDR Unified RBAC (URBAC). Je ziet welke rol waarmee overeenkomt, hoe je scope inricht en wat wel en niet automatisch meekomt. Een export van je URBAC-rollen laat je controleren op tabblad 7, en op tabblad 8 zie je waarom iets niet werkt. De uitkomst van de analyse kun je exporteren naar Excel.",
-      statusBannerTitle: 'Status Sentinel / Defender RBAC, inhoud gecontroleerd op 1 december 2026',
+      statusBannerTitle: 'Status Sentinel / Defender RBAC, inhoud gecontroleerd op 18 december 2026',
       statusBanner: [
+        '<strong>Unified RBAC wordt vanaf december 2026 automatisch ingeschakeld</strong> voor tenants (MC1537494). Bestaande rollen worden eerst geïmporteerd en ongeveer 30 dagen na de melding in de portal wordt het actief. Opt-out kan pas na activatie. Controleer de geïmporteerde rollen binnen die 30 dagen.',
         'Sentinel in de Azure portal wordt uitgefaseerd op <strong>31 maart 2027</strong> (verlengd van 1 juli 2026); daarna is Sentinel alleen nog beschikbaar in de Defender portal.',
         '<strong>Sentinel in Unified RBAC</strong> (met Import roles en row-level scoping) en de <strong>Data operations</strong>-permissies voor de data lake zijn in <strong>public preview</strong> (aangekondigd in maart 2026). Controleer de actuele status op Microsoft Learn voordat je advies geeft.',
         'Entra-rollen (Security Reader/Operator/Administrator) geven <strong>niet automatisch</strong> toegang tot Sentinel SIEM-data. Zie tabblad 4 voor wat wél en niet automatisch werkt.',
         '<strong>Playbook Operator, Automation Contributor en Workbook Contributor</strong> worden nog niet ondersteund in Unified RBAC en blijven voorlopig Azure RBAC.',
+        '<strong>Meerdere tenants</strong> (MSSP of dochterbedrijven): cross-tenant delegated access via governance relationships is sinds 20 oktober 2026 algemeen beschikbaar, ook voor Sentinel. Zie het blok onderaan tabblad 4.',
       ],
       quickMappingTitle: 'Mapping',
       quickMappingDesc: 'Welke Sentinel-rol hoort bij welke Defender-rol, en wat blijft Azure RBAC.',
@@ -45,7 +47,7 @@ window.AppData = {
       defenderTitle: 'Defender Built-in Rollen',
       migrationPathTitle: 'Praktisch migratiepad',
       scopeTitle: 'Scope Voorbeelden',
-      scopeIntro: "Scoping bepaalt <strong>wat</strong> een rol mag zien en doen, en <strong>op welke resources</strong>. In Defender XDR Unified RBAC combineer je een rol (de <em>permissies</em>) met een <em>assignment</em>: de <em>data sources</em> (welke services) en per workload een scope (device groups voor Endpoint, AD-domeinen voor Identity, cloud scopes voor Defender for Cloud, scope tags voor Sentinel). Deze voorbeelden zijn gecontroleerd tegen Microsoft Learn (1 december 2026) maar niet in een tenant getest. Valideer elke inrichting met een proefaccount.",
+      scopeIntro: "Scoping bepaalt <strong>wat</strong> een rol mag zien en doen, en <strong>op welke resources</strong>. In Defender XDR Unified RBAC combineer je een rol (de <em>permissies</em>) met een <em>assignment</em>: de <em>data sources</em> (welke services) en per workload een scope (device groups voor Endpoint, AD-domeinen voor Identity, cloud scopes voor Defender for Cloud, scope tags voor Sentinel). Deze voorbeelden zijn gecontroleerd tegen Microsoft Learn (18 december 2026) maar niet in een tenant getest. Valideer elke inrichting met een proefaccount.",
       scopeConceptsTitle: "Begrippen",
       scopePersonasTitle: 'Persona voorbeelden',
       scopePersonasSubtitle: "Klik op een persona voor uitleg en de stappen om het in te richten.",
@@ -62,12 +64,55 @@ window.AppData = {
         'Entra <strong>Global Reader, Security Reader, Security Operator en Security Administrator</strong> hebben leestoegang tot alle Sentinel data lake workspaces; Operator en Administrator mogen ook schrijven en jobs beheren.',
         'De geïntegreerde incidentenwachtrij en cross-domain correlatie verschijnen na onboarding zonder extra rolconfiguratie. Alerts met Sentinel SIEM als bron zijn alleen zichtbaar met Sentinel-rechten.',
       ],
+      xdrPlusMulti: {
+        "title": "Meerdere tenants: MTO, GDAP en Lighthouse",
+        "intro": "Dit blok gaat over <strong>meerdere tenants</strong>: een MSSP met klanten, of een organisatie met dochterbedrijven in eigen tenants. Meerdere landen in <em>één</em> tenant en workspace los je op met Sentinel-scoping (tabblad 5).",
+        "decideTitle": "Welke route past?",
+        "decide": [
+          "Meerdere landen of business units in één tenant en één workspace: <strong>Sentinel-scoping</strong> met scope tags (tabblad 5).",
+          "Meerdere klanten of tenants, een partner zonder CSP-status of een eigen multitenant-organisatie: een <strong>governance relationship</strong> voor de toegang en de <strong>MTO-portal</strong> om over tenants heen te werken.",
+          "Partner met CSP-status en GDAP via Partner Center: Microsoft Learn beschrijft dat nog voor Defender-data. Of CSP-partners ook de nieuwe route gebruiken, is niet beschreven (zie onderaan)."
+        ],
+        "noteLabel": "Let op",
+        "cards": [
+          {
+            "title": "MTO-portal (multitenant management)",
+            "text": "Eén plek om incidenten, alerts, hunting en detectieregels van meerdere tenants te bekijken en te beheren. Rollen per tenant bekijk, maak en importeer je er ook.",
+            "note": "Geeft zelf geen toegang: je ziet en doet alleen wat elke tenant je toekent."
+          },
+          {
+            "title": "Governance relationship (het GDAP-model)",
+            "text": "Een goedgekeurde relatie tussen twee tenants. Analisten blijven hun eigen account gebruiken. De gekozen beveiligingsgroepen verschijnen in de klanttenant als remote tenant groups, en de klant kent daar Defender URBAC-rollen (ook custom) en Sentinel-rechten aan toe. Algemeen beschikbaar sinds 20 oktober 2026 voor MSSP-partners (geen CSP) en multitenant-organisaties.",
+            "note": "Vereist in beide tenants Entra ID P1 en een Microsoft 365 E5-licentie of Sentinel in Defender. Sentinel-toewijzingen geven alleen management-plane toegang."
+          },
+          {
+            "title": "Azure Lighthouse",
+            "text": "Delegatie voor Azure-resources, waaronder de Sentinel-workspace. Wordt ook gebruikt voor cross-workspace queries en analytics rules over tenants.",
+            "note": "Volgens het MTO-overzicht (Learn, mei 2026) nodig om een secondary workspace in een andere tenant te bevragen. De primaire workspace van elke tenant kun je zonder Lighthouse bevragen via Advanced Hunting in de MTO-portal."
+          }
+        ],
+        "stepsTitle": "Zo leg je een governance relationship vast",
+        "steps": [
+          "Klant (governed tenant): zet onder System > Permissions > Delegated Access de optie \"Enable invitations\" aan (staat standaard uit) en stuur een uitnodiging naar de tenant-ID van de partner.",
+          "Partner (governing tenant): maak in de Defender MTO-portal een access template met de Entra-rollen en de beveiligingsgroepen die toegang krijgen, en stuur het verzoek naar de klant. Groepen moeten security-enabled en role-assignable zijn en mogen geen Microsoft 365-groep zijn.",
+          "Klant: keur het verzoek goed onder System > Permissions > Microsoft XDR permissions.",
+          "Klant: wijs rechten toe aan de remote tenant groups. Defender: een URBAC-rol (ook custom). Sentinel: een URBAC-rol met de workspaces onder Data collections, of een Sentinel-rol via Azure RBAC op de resource group (Assign access to: remote tenant group).",
+          "Beheerrollen die je nodig hebt: Tenant Governance Relationship Administrator (partner), Tenant Governance Administrator (klant, voor de uitnodiging) en, om rechten aan de groepen te geven, User Access Administrator (Azure RBAC) plus minstens User Administrator (Entra)."
+        ],
+        "openTitle": "Nog niet (consistent) beschreven: controleer dit in je eigen tenant",
+        "open": [
+          "Learn-pagina’s van vóór de GA zeggen soms het tegenovergestelde. De pagina over het activeren van Unified RBAC (11 augustus 2026) noemt GDAP-groepen nog niet ondersteund, het Unified RBAC-overzicht (26 november 2026) en de GA-blog (20 oktober 2026) wel. Deze tool volgt de nieuwste bronnen.",
+          "Of cross-tenant hunting op Sentinel-data via de nieuwe relatie werkt zonder Lighthouse of B2B, is niet beschreven. De pagina met MTO-vereisten (19 augustus 2026) noemt voor Sentinel-data nog B2B en Lighthouse.",
+          "Of CSP-partners met GDAP via Partner Center dezelfde route volgen, staat niet in de documentatie."
+        ],
+        "note": "Gecontroleerd tegen Microsoft Learn en de Microsoft-blog van 20 oktober 2026 op 1 december 2026, niet in een tenant getest."
+      },
       xdrPlusStillTitle: 'Wat nog wel actie vraagt',
       xdrPlusStill: [
         'Sentinel SIEM-toegang blijft <strong>Azure RBAC</strong> totdat je Sentinel per workspace activeert in Unified RBAC (preview). Daarna is URBAC de bron; wijzig dan niet meer in de Azure portal (kans op sync-fouten).',
         'Activeren vereist Security Administrator (Entra) én Subscription Owner, óf User Access Administrator plus Sentinel Contributor op de workspace. De MTP Unified RBAC-app krijgt daarbij User Access Administrator op de workspace.',
         '<strong>Playbook Operator, Automation Contributor en Workbook Contributor</strong> worden nog niet ondersteund in Unified RBAC en blijven voorlopig Azure RBAC. Logic App Contributor op de playbook resource group blijft Azure RBAC.',
-        'Service principals kunnen in Unified RBAC geen Sentinel-rechten krijgen. Voor Azure Lighthouse/GDAP-scenario’s gelden nog beperkingen: blijf in die gevallen Azure RBAC gebruiken.',
+        'Service principals kunnen in Unified RBAC geen Sentinel-rechten krijgen; die blijven Azure RBAC. GDAP-groepen en remote tenant groups kunnen wel (zie het blok "Meerdere tenants" verderop in dit tabblad).',
         'Een aantal acties vraagt nog Entra-rollen: workspaces koppelen, de primaire workspace wijzigen, first-party connectors koppelen en data lake onboarding.',
         'Gebruikers met meer ARM-rechten dan URBAC-rechten blijven <strong>meer</strong> Sentinel-data zien. Ruim oude Azure-toewijzingen op na activatie.',
         'Defender for Endpoint device groups en Defender for Identity-scoping stel je apart in. DLP en Insider Risk blijven Purview RBAC.',
@@ -505,6 +550,7 @@ window.AppData = {
         'Sentinel Reader → URBAC Reader (Security data basics read)',
         'Sentinel Responder → URBAC Responder (+ Alerts en Response manage)',
         'Sentinel Contributor → URBAC Contributor (+ Detection tuning manage)',
+        'Unified RBAC wordt vanaf december 2026 automatisch aangezet: controleer de geïmporteerde rollen binnen de ~30 dagen tussen melding en activatie, vóórdat ze gaan gelden',
         'Gebruik Import roles om Sentinel-rollen en toewijzingen te kopiëren en activeer Sentinel daarna per workspace (Activate workloads)',
         'Playbook Operator, Automation Contributor, Workbook Contributor en service principals blijven voorlopig Azure RBAC (nog niet ondersteund in URBAC)',
         'Gebruik scope tags voor row-level toegang waar teams data gescheiden moeten houden (preview)',
@@ -643,13 +689,23 @@ window.AppData = {
           "Nee",
           "Incidenten/data van eigen BU of land",
           "Scope tag per tabel, gekoppeld in de assignment (preview)"
+        ],
+        [
+          "MSSP-analist",
+          "URBAC custom rol voor remote tenant group",
+          "Per toewijzing",
+          "Per toewijzing",
+          "Per toewijzing",
+          "Per toewijzing",
+          "Incidenten/data van de klanttenant",
+          "Governance relationship, dan rol + data sources + workspaces in de klanttenant"
         ]
       ],
       scopeConcepts: [
         {
           "icon": "",
           "title": "Data source",
-          "text": "In de assignment kies je voor welke services de permissies gelden (bijv. Defender for Endpoint, Office 365, Identity, Sentinel). Lees-rechten op één data source geven geen alerts uit andere services. Maak per team een eigen assignment."
+          "text": "In de assignment kies je voor welke services de permissies gelden (bijv. Defender for Endpoint, Office 365, Identity, Sentinel). Voor toegang tot Nation-State Notification alerts kies je Microsoft Threat Intelligence als data source (alleen op de overzichtspagina van Unified RBAC beschreven). Lees-rechten op één data source geven geen alerts uit andere services. Maak per team een eigen assignment."
         },
         {
           "icon": "",
@@ -664,7 +720,7 @@ window.AppData = {
         {
           "icon": "",
           "title": "Email (Office 365)",
-          "text": "Defender for Office 365 kies je als data source. Scoping per mailbox of domein is in de URBAC-documentatie niet beschreven; de permissies bepalen wat iemand mag (metadata, quarantaine, inhoud, advanced actions)."
+          "text": "Defender for Office 365 kies je als data source. Unified RBAC voor Office 365 was in eerste instantie alleen voor Plan 2 (geen trials) en is sinds juli 2026 de standaard voor nieuwe Plan 2-organisaties (MC1246006). Scoping per mailbox of domein is in de URBAC-documentatie niet beschreven; de permissies bepalen wat iemand mag (metadata, quarantaine, inhoud, advanced actions)."
         },
         {
           "icon": "",
@@ -1074,6 +1130,37 @@ window.AppData = {
             "why": "Waarom zo",
             "steps": "Zo richt je het in"
           }
+        },
+        {
+          "title": "MSSP-analist (andere tenant)",
+          "role": "Remote tenant group + URBAC custom rol in de klanttenant",
+          "tagline": "Werkt met het eigen account in de tenant van de klant, binnen de grenzen die de klant stelt.",
+          "who": "Analisten van een MSSP of centraal SOC die klant- of dochtertenants bedienen via een governance relationship. Zit het team in dezelfde tenant en workspace, gebruik dan de persona Sentinel Scoped Analyst.",
+          "sees": [
+            "Incidenten, alerts en hunting in de klanttenant, binnen de toegewezen rol en data sources",
+            "De Sentinel-workspaces die de klant onder Data collections selecteert (of via Azure RBAC op de resource group)",
+            "Meerdere tenants in één overzicht via de MTO-portal, voor zover elke tenant toegang geeft"
+          ],
+          "doesNot": [
+            "Geen rechten die de klant niet heeft toegekend",
+            "Geen data-plane toegang (bijvoorbeeld Key Vault of storage) zonder aparte toewijzing",
+            "Geen playbook- en workbook-rollen via URBAC (Playbook Operator, Automation Contributor en Workbook Contributor blijven Azure RBAC)"
+          ],
+          "why": "De klant houdt de controle over rollen en scope, de partner beheert alleen wie in de groep zit. De MSSP heeft zo geen lokale admin- of gastaccounts per klant nodig.",
+          "steps": [
+            "Partner: maak een beveiligingsgroep voor de analisten (security-enabled, role-assignable, geen Microsoft 365-groep) en zet de leden erin.",
+            "Zet de governance relationship op: uitnodiging door de klant, access template door de partner, goedkeuring door de klant (zie het blok Meerdere tenants in tabblad 4).",
+            "Klant: maak een custom rol in Defender URBAC met alleen de nodige permissies en wijs die toe aan de remote tenant group, met de gewenste data sources en workspaces.",
+            "Wil de klant ook beperken op rijen, koppel dan een Sentinel-scope aan de rol (preview). Of dat voor remote tenant groups werkt, controleer je in je eigen tenant.",
+            "Test met een proefaccount in de groep: alleen de bedoelde incidenten zichtbaar en geen rechten buiten de rol. Playbook-rollen wijs je apart toe via Azure RBAC."
+          ],
+          "labels": {
+            "who": "Wie",
+            "sees": "Mag zien en doen",
+            "doesNot": "Mag niet",
+            "why": "Waarom zo",
+            "steps": "Zo richt je het in"
+          }
         }
       ],
       scopeRules: [
@@ -1091,7 +1178,7 @@ window.AppData = {
       sourcesBtn: "Bronnen",
       sourcesBtnDesc: "Waar alle informatie in deze tool vandaan komt",
       sourcesTitle: "Bronnen: waar komt de informatie vandaan?",
-      sourcesIntro: "Alle Microsoft-feiten in deze tool zijn gecontroleerd tegen onderstaande pagina’s (laatste controle: 1 december 2026). Microsoft past deze documentatie regelmatig aan, vooral voor onderdelen die in preview zijn. Open de link bij twijfel en test in je eigen tenant. Per bron staat waar hij in de tool gebruikt wordt.",
+      sourcesIntro: "Alle Microsoft-feiten in deze tool zijn gecontroleerd tegen onderstaande pagina’s (laatste controle: 18 december 2026). Microsoft past deze documentatie regelmatig aan, vooral voor onderdelen die in preview zijn. Open de link bij twijfel en test in je eigen tenant. Per bron staat waar hij in de tool gebruikt wordt.",
       sourcesBack: "← Terug naar overzicht",
       sourcesUsedLabel: "Gebruikt in",
       sourcesHeaders: [
@@ -1107,7 +1194,7 @@ window.AppData = {
               "name": "Microsoft Defender XDR Unified RBAC (overzicht)",
               "url": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac",
               "used": "Overzicht, tabblad 1, 4, 5",
-              "for": "Wat Unified RBAC is, welke workloads het dekt, dat Sentinel-ervaringen ook ARM-rollen blijven respecteren, en dat DLP en Insider Risk onder Purview vallen."
+              "for": "Wat Unified RBAC is, welke workloads het dekt, dat Sentinel-ervaringen ook ARM-rollen blijven respecteren, dat DLP en Insider Risk onder Purview vallen, en dat GDAP-groepen voor Sentinel worden ondersteund en service principals niet (pagina van 26 november 2026)."
             },
             {
               "name": "Map Defender XDR Unified RBAC permissions (mapping van bestaande rollen)",
@@ -1177,6 +1264,41 @@ window.AppData = {
           ]
         },
         {
+            "title": "Meerdere tenants (MTO, governance, Lighthouse)",
+    "items": [
+      {
+        "name": "Configure delegated access with governance relationships",
+        "url": "https://learn.microsoft.com/en-us/unified-secops/governance-relationships",
+        "used": "Tabblad 4, 5",
+        "for": "Opzet van een governance relationship, remote tenant groups, vereiste licenties en beheerrollen, en de twee manieren om Sentinel-rechten toe te kennen."
+      },
+      {
+        "name": "Blog: Expanded cross-tenant delegated access in Microsoft Defender is generally available (20 oktober 2026)",
+        "url": "https://techcommunity.microsoft.com/blog/microsoftsentinelblog/expanded-cross-tenant-delegated-access-in-microsoft-defender-is-generally-availa/4565941",
+        "used": "Overzicht, tabblad 4, 5",
+        "for": "Algemene beschikbaarheid van cross-tenant delegated access voor MSSP-partners (geen CSP) en multitenant-organisaties, met Sentinel via URBAC of Azure RBAC."
+      },
+      {
+        "name": "Microsoft Defender multitenant management (overzicht)",
+        "url": "https://learn.microsoft.com/en-us/unified-secops/mto-overview",
+        "used": "Tabblad 4",
+        "for": "Wat de MTO-portal omvat en dat Lighthouse nodig is voor secondary workspaces in andere tenants (pagina van mei 2026)."
+      },
+      {
+        "name": "Manage unified RBAC in multitenant management",
+        "url": "https://learn.microsoft.com/en-us/unified-secops/mto-urbac",
+        "used": "Tabblad 4",
+        "for": "Rollen per tenant bekijken, aanmaken, importeren en verwijderen vanuit de MTO-portal."
+      },
+      {
+        "name": "Set up Microsoft Defender multitenant management",
+        "url": "https://learn.microsoft.com/en-us/unified-secops/mto-requirements",
+        "used": "Tabblad 4",
+        "for": "Toegangsmethoden (GDAP voor Defender-data, B2B, Lighthouse) volgens de pagina van 19 augustus 2026. Die dateert van vóór de GA en is op punten achterhaald."
+      }
+    ]
+        },
+        {
           "title": "Defender for Endpoint, Identity en Cloud",
           "items": [
             {
@@ -1225,6 +1347,23 @@ window.AppData = {
               "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/concept-pim-for-groups",
               "used": "Tabblad 5, 7",
               "for": "Just-in-time lidmaatschap van groepen voor hoge privileges."
+            }
+          ]
+        },
+        {
+          "title": "Message Center en nieuws",
+          "items": [
+            {
+              "name": "MC1537494: tenant wordt automatisch ingeschakeld voor Defender RBAC",
+              "url": "https://mc.merill.net/message/MC1537494",
+              "used": "Overzicht, tabblad 4",
+              "for": "Automatische activatie vanaf december 2026, import van bestaande rollen en ongeveer 30 dagen tot activatie. Mirror van het Message Center, niet de Microsoft-pagina zelf."
+            },
+            {
+              "name": "What's new in Microsoft Defender XDR",
+              "url": "https://learn.microsoft.com/en-us/defender-xdr/whats-new",
+              "used": "Tabblad 4",
+              "for": "Nieuwe navigatie in de Defender portal (preview, november 2026), waarbij Sentinel-pagina's verhuizen."
             }
           ]
         },
@@ -1371,12 +1510,14 @@ window.AppData = {
 
       overviewTitle: "What this tool is for",
       overviewIntro: "Use this tool to convert Sentinel roles (Azure RBAC) to Defender XDR Unified RBAC (URBAC). It shows which role maps to which, how to set up scoping and what does and does not carry over automatically. You can have an export of your URBAC roles checked on tab 7, and tab 8 shows why something does not work. You can export the result of the analysis to Excel.",
-      statusBannerTitle: 'Sentinel / Defender RBAC status, content checked on 1 December 2026',
+      statusBannerTitle: 'Sentinel / Defender RBAC status, content checked on 18 December 2026',
       statusBanner: [
+        '<strong>Unified RBAC is switched on automatically from December 2026</strong> for tenants (MC1537494). Existing roles are imported first and it becomes active about 30 days after the in-portal notice. Opt-out is only possible after activation. Review the imported roles within those 30 days.',
         'Sentinel in the Azure portal is retired on <strong>31 March 2027</strong> (extended from 1 July 2026); after that Sentinel is only available in the Defender portal.',
         '<strong>Sentinel in Unified RBAC</strong> (with Import roles and row-level scoping) and the <strong>Data operations</strong> permissions for the data lake are in <strong>public preview</strong> (announced in March 2026). Check the current status on Microsoft Learn before advising.',
         'Entra roles (Security Reader/Operator/Administrator) do <strong>not automatically</strong> grant access to Sentinel SIEM data. See tab 4 for what does and does not work automatically.',
         '<strong>Playbook Operator, Automation Contributor and Workbook Contributor</strong> are not yet supported in Unified RBAC and stay Azure RBAC for now.',
+        '<strong>Multiple tenants</strong> (MSSP or subsidiaries): cross-tenant delegated access through governance relationships has been generally available since 20 October 2026, including for Sentinel. See the block at the bottom of tab 4.',
       ],
       quickMappingTitle: 'Mapping',
       quickMappingDesc: 'Which Sentinel role maps to which Defender role, and what stays Azure RBAC.',
@@ -1412,12 +1553,55 @@ window.AppData = {
         'Entra <strong>Global Reader, Security Reader, Security Operator and Security Administrator</strong> have read access to all Sentinel data lake workspaces; Operator and Administrator can also write and manage jobs.',
         'The unified incident queue and cross-domain correlation appear after onboarding without extra role configuration. Alerts that have Sentinel SIEM as their source are only visible with Sentinel permissions.',
       ],
+      xdrPlusMulti: {
+        "title": "Multiple tenants: MTO, GDAP and Lighthouse",
+        "intro": "This block is about <strong>multiple tenants</strong>: an MSSP with customers, or an organization with subsidiaries in their own tenants. Multiple countries in <em>one</em> tenant and workspace are handled with Sentinel scoping (tab 5).",
+        "decideTitle": "Which route fits?",
+        "decide": [
+          "Multiple countries or business units in one tenant and one workspace: <strong>Sentinel scoping</strong> with scope tags (tab 5).",
+          "Multiple customers or tenants, a partner without CSP status or your own multitenant organization: a <strong>governance relationship</strong> for access and the <strong>MTO portal</strong> to work across tenants.",
+          "A partner with CSP status and GDAP through Partner Center: Microsoft Learn still describes that for Defender data. Whether CSP partners also use the new route is not documented (see below)."
+        ],
+        "noteLabel": "Note",
+        "cards": [
+          {
+            "title": "MTO portal (multitenant management)",
+            "text": "One place to view and manage incidents, alerts, hunting and detection rules from multiple tenants. You can also view, create and import roles per tenant there.",
+            "note": "It does not grant access by itself: you only see and do what each tenant grants you."
+          },
+          {
+            "title": "Governance relationship (the GDAP model)",
+            "text": "An approved relationship between two tenants. Analysts keep using their own account. The selected security groups appear in the customer tenant as remote tenant groups, and the customer assigns Defender URBAC roles (including custom) and Sentinel permissions to them. Generally available since 20 October 2026 for MSSP partners (non-CSP) and multitenant organizations.",
+            "note": "Requires Entra ID P1 and a Microsoft 365 E5 license or Sentinel in Defender in both tenants. Sentinel assignments grant management-plane access only."
+          },
+          {
+            "title": "Azure Lighthouse",
+            "text": "Delegation for Azure resources, including the Sentinel workspace. Also used for cross-workspace queries and analytics rules across tenants.",
+            "note": "According to the MTO overview (Learn, May 2026) it is needed to query a secondary workspace in another tenant. You can query each tenant’s primary workspace without Lighthouse through Advanced Hunting in the MTO portal."
+          }
+        ],
+        "stepsTitle": "How to set up a governance relationship",
+        "steps": [
+          "Customer (governed tenant): under System > Permissions > Delegated Access, turn on \"Enable invitations\" (off by default) and send an invitation to the partner’s tenant ID.",
+          "Partner (governing tenant): in the Defender MTO portal, create an access template with the Entra roles and the security groups that get access, and send the request to the customer. Groups must be security-enabled and role-assignable and cannot be Microsoft 365 groups.",
+          "Customer: approve the request under System > Permissions > Microsoft XDR permissions.",
+          "Customer: assign permissions to the remote tenant groups. Defender: a URBAC role (including custom). Sentinel: a URBAC role with the workspaces under Data collections, or a Sentinel role through Azure RBAC on the resource group (Assign access to: remote tenant group).",
+          "Admin roles you need: Tenant Governance Relationship Administrator (partner), Tenant Governance Administrator (customer, to send the invitation) and, to assign permissions to the groups, User Access Administrator (Azure RBAC) plus at least User Administrator (Entra)."
+        ],
+        "openTitle": "Not (consistently) documented yet: verify this in your own tenant",
+        "open": [
+          "Learn pages from before GA sometimes say the opposite. The page on activating Unified RBAC (11 August 2026) still lists GDAP groups as unsupported, while the Unified RBAC overview (26 November 2026) and the GA blog (20 October 2026) say they are supported. This tool follows the newest sources.",
+          "Whether cross-tenant hunting on Sentinel data works through the new relationship without Lighthouse or B2B is not documented. The MTO requirements page (19 August 2026) still lists B2B and Lighthouse for Sentinel data.",
+          "Whether CSP partners with GDAP through Partner Center follow the same route is not stated in the documentation."
+        ],
+        "note": "Checked against Microsoft Learn and the Microsoft blog of 20 October 2026 on 1 December 2026, not tested in a tenant."
+      },
       xdrPlusStillTitle: 'What still needs action',
       xdrPlusStill: [
         'Sentinel SIEM access stays <strong>Azure RBAC</strong> until you activate Sentinel per workspace in Unified RBAC (preview). After that URBAC is the source; do not change permissions in the Azure portal any more (risk of sync errors).',
         'Activation requires Security Administrator (Entra) plus Subscription Owner, or User Access Administrator plus Sentinel Contributor on the workspace. The MTP Unified RBAC app is granted User Access Administrator on the workspace.',
         '<strong>Playbook Operator, Automation Contributor and Workbook Contributor</strong> are not yet supported in Unified RBAC and stay Azure RBAC for now. Logic App Contributor on the playbook resource group stays Azure RBAC.',
-        'Service principals cannot receive Sentinel permissions in Unified RBAC. Azure Lighthouse/GDAP scenarios still have limitations: keep using Azure RBAC in those cases.',
+        'Service principals cannot receive Sentinel permissions in Unified RBAC; keep those in Azure RBAC. GDAP groups and remote tenant groups can (see the "Multiple tenants" block further down this tab).',
         'Some actions still need Entra roles: connecting workspaces, changing the primary workspace, connecting first-party connectors and data lake onboarding.',
         'Users with more ARM permissions than URBAC permissions keep seeing <strong>more</strong> Sentinel data. Clean up old Azure assignments after activation.',
         'Defender for Endpoint device groups and Defender for Identity scoping are configured separately. DLP and Insider Risk stay Purview RBAC.',
@@ -1846,6 +2030,7 @@ window.AppData = {
         'Sentinel Reader → URBAC Reader (Security data basics read)',
         'Sentinel Responder → URBAC Responder (+ Alerts and Response manage)',
         'Sentinel Contributor → URBAC Contributor (+ Detection tuning manage)',
+        'Unified RBAC is switched on automatically from December 2026: review the imported roles in the ~30 days between notice and activation, before they take effect',
         'Use Import roles to copy Sentinel roles and assignments, then activate Sentinel per workspace (Activate workloads)',
         'Playbook Operator, Automation Contributor, Workbook Contributor and service principals stay Azure RBAC for now (not yet supported in URBAC)',
         'Use scope tags for row-level access where teams must keep data separate (preview)',
@@ -1983,13 +2168,23 @@ window.AppData = {
           "No",
           "Incidents/data of own BU or country",
           "Scope tag per table, linked in the assignment (preview)"
+        ],
+        [
+          "MSSP Analyst",
+          "URBAC custom role for remote tenant group",
+          "Per assignment",
+          "Per assignment",
+          "Per assignment",
+          "Per assignment",
+          "Incidents/data of the customer tenant",
+          "Governance relationship, then role + data sources + workspaces in the customer tenant"
         ]
       ],
       scopeConcepts: [
         {
           "icon": "",
           "title": "Data source",
-          "text": "In the assignment you choose which services the permissions apply to (e.g. Defender for Endpoint, Office 365, Identity, Sentinel). Read access on one data source does not give alerts from other services. Create one assignment per team."
+          "text": "In the assignment you choose which services the permissions apply to (e.g. Defender for Endpoint, Office 365, Identity, Sentinel). For access to Nation-State Notification alerts you pick Microsoft Threat Intelligence as the data source (described only on the Unified RBAC overview page). Read access on one data source does not give alerts from other services. Create one assignment per team."
         },
         {
           "icon": "",
@@ -2004,7 +2199,7 @@ window.AppData = {
         {
           "icon": "",
           "title": "Email (Office 365)",
-          "text": "You pick Defender for Office 365 as a data source. Scoping per mailbox or domain is not described in the URBAC documentation; the permissions decide what someone can do (metadata, quarantine, content, advanced actions)."
+          "text": "You pick Defender for Office 365 as a data source. Unified RBAC for Office 365 was initially Plan 2 only (no trials) and has been the default for new Plan 2 organisations since July 2026 (MC1246006). Scoping per mailbox or domain is not described in the URBAC documentation; the permissions decide what someone can do (metadata, quarantine, content, advanced actions)."
         },
         {
           "icon": "",
@@ -2414,6 +2609,37 @@ window.AppData = {
             "why": "Why",
             "steps": "How to set it up"
           }
+        },
+        {
+          "title": "MSSP Analyst (other tenant)",
+          "role": "Remote tenant group + URBAC custom role in the customer tenant",
+          "tagline": "Works with their own account in the customer’s tenant, within the limits the customer sets.",
+          "who": "Analysts of an MSSP or central SOC who serve customer or subsidiary tenants through a governance relationship. If the team sits in the same tenant and workspace, use the Sentinel Scoped Analyst persona instead.",
+          "sees": [
+            "Incidents, alerts and hunting in the customer tenant, within the assigned role and data sources",
+            "The Sentinel workspaces the customer selects under Data collections (or through Azure RBAC on the resource group)",
+            "Multiple tenants in one overview through the MTO portal, as far as each tenant grants access"
+          ],
+          "doesNot": [
+            "No rights the customer has not granted",
+            "No data-plane access (for example Key Vault or storage) without a separate assignment",
+            "No playbook and workbook roles through URBAC (Playbook Operator, Automation Contributor and Workbook Contributor stay Azure RBAC)"
+          ],
+          "why": "The customer keeps control of roles and scope, and the partner only manages who is in the group. The MSSP does not need local admin or guest accounts per customer.",
+          "steps": [
+            "Partner: create a security group for the analysts (security-enabled, role-assignable, not a Microsoft 365 group) and add the members.",
+            "Set up the governance relationship: invitation by the customer, access template by the partner, approval by the customer (see the Multiple tenants block in tab 4).",
+            "Customer: create a custom role in Defender URBAC with only the permissions needed and assign it to the remote tenant group, with the data sources and workspaces required.",
+            "If the customer also wants to restrict by rows, attach a Sentinel scope to the role (preview). Verify in your own tenant whether that works for remote tenant groups.",
+            "Test with a test account in the group: only the intended incidents are visible and there are no rights beyond the role. Assign playbook roles separately through Azure RBAC."
+          ],
+          "labels": {
+            "who": "Who",
+            "sees": "Can see and do",
+            "doesNot": "Cannot",
+            "why": "Why this way",
+            "steps": "How to set it up"
+          }
         }
       ],
       scopeRules: [
@@ -2430,7 +2656,7 @@ window.AppData = {
       sourcesBtn: "Sources",
       sourcesBtnDesc: "Where all information in this tool comes from",
       sourcesTitle: "Sources: where does the information come from?",
-      sourcesIntro: "All Microsoft facts in this tool were checked against the pages below (last check: 1 December 2026). Microsoft changes this documentation regularly, especially for features in preview. When in doubt, open the link and test in your own tenant. Each source shows where it is used in the tool.",
+      sourcesIntro: "All Microsoft facts in this tool were checked against the pages below (last check: 18 December 2026). Microsoft changes this documentation regularly, especially for features in preview. When in doubt, open the link and test in your own tenant. Each source shows where it is used in the tool.",
       sourcesBack: "← Back to overview",
       sourcesUsedLabel: "Used in",
       sourcesHeaders: [
@@ -2446,7 +2672,7 @@ window.AppData = {
               "name": "Microsoft Defender XDR Unified RBAC (overview)",
               "url": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac",
               "used": "Overview, tab 1, 4, 5",
-              "for": "What Unified RBAC is, which workloads it covers, that Sentinel experiences keep respecting ARM roles, and that DLP and Insider Risk stay under Purview."
+              "for": "What Unified RBAC is, which workloads it covers, that Sentinel experiences keep respecting ARM roles, that DLP and Insider Risk stay under Purview, and that GDAP groups are supported for Sentinel while service principals are not (page of 26 November 2026)."
             },
             {
               "name": "Map Defender XDR Unified RBAC permissions (mapping of existing roles)",
@@ -2516,6 +2742,41 @@ window.AppData = {
           ]
         },
         {
+            "title": "Multiple tenants (MTO, governance, Lighthouse)",
+    "items": [
+      {
+        "name": "Configure delegated access with governance relationships",
+        "url": "https://learn.microsoft.com/en-us/unified-secops/governance-relationships",
+        "used": "Tab 4, 5",
+        "for": "Setting up a governance relationship, remote tenant groups, required licenses and admin roles, and the two ways to assign Sentinel permissions."
+      },
+      {
+        "name": "Blog: Expanded cross-tenant delegated access in Microsoft Defender is generally available (20 October 2026)",
+        "url": "https://techcommunity.microsoft.com/blog/microsoftsentinelblog/expanded-cross-tenant-delegated-access-in-microsoft-defender-is-generally-availa/4565941",
+        "used": "Overview, tab 4, 5",
+        "for": "General availability of cross-tenant delegated access for MSSP partners (non-CSP) and multitenant organizations, with Sentinel through URBAC or Azure RBAC."
+      },
+      {
+        "name": "Microsoft Defender multitenant management (overview)",
+        "url": "https://learn.microsoft.com/en-us/unified-secops/mto-overview",
+        "used": "Tab 4",
+        "for": "What the MTO portal includes and that Lighthouse is needed for secondary workspaces in other tenants (page of May 2026)."
+      },
+      {
+        "name": "Manage unified RBAC in multitenant management",
+        "url": "https://learn.microsoft.com/en-us/unified-secops/mto-urbac",
+        "used": "Tab 4",
+        "for": "Viewing, creating, importing and deleting roles per tenant from the MTO portal."
+      },
+      {
+        "name": "Set up Microsoft Defender multitenant management",
+        "url": "https://learn.microsoft.com/en-us/unified-secops/mto-requirements",
+        "used": "Tab 4",
+        "for": "Access methods (GDAP for Defender data, B2B, Lighthouse) according to the page of 19 August 2026. That page predates GA and is outdated on some points."
+      }
+    ]
+        },
+        {
           "title": "Defender for Endpoint, Identity and Cloud",
           "items": [
             {
@@ -2564,6 +2825,23 @@ window.AppData = {
               "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/concept-pim-for-groups",
               "used": "Tab 5, 7",
               "for": "Just-in-time group membership for high privileges."
+            }
+          ]
+        },
+        {
+          "title": "Message Center and news",
+          "items": [
+            {
+              "name": "MC1537494: tenant will be auto-enabled for Defender RBAC",
+              "url": "https://mc.merill.net/message/MC1537494",
+              "used": "Overview, tab 4",
+              "for": "Automatic activation from December 2026, import of existing roles and about 30 days until activation. A mirror of the Message Center, not the Microsoft page itself."
+            },
+            {
+              "name": "What's new in Microsoft Defender XDR",
+              "url": "https://learn.microsoft.com/en-us/defender-xdr/whats-new",
+              "used": "Tab 4",
+              "for": "New Defender portal navigation (preview, November 2026), with Sentinel pages moving."
             }
           ]
         },

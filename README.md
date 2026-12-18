@@ -16,8 +16,8 @@ URBAC Lens is een webtool die helpt bij de overstap van Sentinel-rollen (Azure R
 1. **Mapping:** welke Sentinel-rol hoort bij welke Defender-rol, en wat blijft voorlopig Azure RBAC
 2. **Defender built-in rollen:** wat elke rol mag en voor wie hij geschikt is
 3. **Playbook-rollen:** de Azure-rollen rond playbooks en automation
-4. **XDR + Sentinel scenario:** wat automatisch meekomt en wat je nog zelf moet doen
-5. **Scope-voorbeelden:** 13 voorbeelden voor Endpoint, Identity en Email
+4. **XDR + Sentinel scenario:** wat automatisch meekomt en wat je nog zelf moet doen, met een blok over meerdere tenants (MTO, governance relationships en Lighthouse)
+5. **Scope-voorbeelden:** 14 voorbeelden voor Endpoint, Identity, Email, Sentinel en een MSSP-analist in een andere tenant
 6. **Permissiecatalogus:** welke rol welke permissie heeft
 7. **Rollen-analyse (CSV):** upload de export van je URBAC-rollen en zie risico's, gaten en wat elke rol wel en niet kan. Een klikbare toegangskaart toont welke groep via welke rol bij welke data sources en workspaces komt. De uitkomst exporteer je naar Excel
 8. **Waarom werkt het niet?:** diagnose per actie met de meest voorkomende oorzaken
@@ -38,7 +38,7 @@ Open `index.html` in je browser. Een installatie is niet nodig.
 ### Let op
 
 - Dit is een eigen project en **geen Microsoft-product**. Het is geen officiele Microsoft-documentatie.
-- De inhoud is gecontroleerd tegen Microsoft Learn op 1 december 2026. Microsoft wijzigt deze documentatie regelmatig.
+- De inhoud is gecontroleerd tegen Microsoft Learn op 18 december 2026. Microsoft wijzigt deze documentatie regelmatig.
 - Onderdelen als Sentinel in Unified RBAC, scope tags, Data operations en cloud scopes zitten in preview en kunnen veranderen.
 - De ernst in de analyse en de scope-voorbeelden zijn een inschatting en niet in een tenant getest. Test altijd in je eigen tenant. Gebruik op eigen risico.
 
@@ -57,8 +57,8 @@ URBAC Lens is a web tool that helps with the move from Sentinel roles (Azure RBA
 1. **Mapping:** which Sentinel role maps to which Defender role, and what stays Azure RBAC for now
 2. **Defender built-in roles:** what each role can do and who it suits
 3. **Playbook roles:** the Azure roles around playbooks and automation
-4. **XDR + Sentinel scenario:** what carries over automatically and what you still need to do
-5. **Scope examples:** 13 examples for Endpoint, Identity and Email
+4. **XDR + Sentinel scenario:** what carries over automatically and what you still need to do, with a block on multiple tenants (MTO, governance relationships and Lighthouse)
+5. **Scope examples:** 14 examples for Endpoint, Identity, Email, Sentinel and an MSSP analyst in another tenant
 6. **Permission catalog:** which role has which permission
 7. **Role analysis (CSV):** upload the export of your URBAC roles and see risks, gaps and what each role can and cannot do. A clickable access map shows which group reaches which data sources and workspaces through which role. Export the result to Excel
 8. **Why does it not work?:** diagnosis per action with the most common causes
@@ -79,7 +79,7 @@ Open `index.html` in your browser. No installation needed.
 ### Please note
 
 - This is a personal project and **not a Microsoft product**. It is not official Microsoft documentation.
-- The content was checked against Microsoft Learn on 1 December 2026. Microsoft changes this documentation regularly.
+- The content was checked against Microsoft Learn on 18 December 2026. Microsoft changes this documentation regularly.
 - Features such as Sentinel in Unified RBAC, scope tags, Data operations and cloud scopes are in preview and may change.
 - The severity in the analysis and the scope examples are estimates and were not tested in a tenant. Always test in your own tenant. Use at your own risk.
 

@@ -412,6 +412,22 @@
     });
   })();
 
+  // ---------- MULTI-TENANT BLOCK (tab 4) ----------
+  function renderXdrMulti() {
+    const el = document.getElementById('xdrplus-multi');
+    const M = T.xdrPlusMulti;
+    if (!el || !M) return;
+    el.innerHTML =
+      `<h2>${esc(M.title)}</h2>` +
+      `<p class="muted">${M.intro}</p>` +
+      `<div class="callout good"><h4>${esc(M.decideTitle)}</h4><ul>${M.decide.map((s) => `<li>${s}</li>`).join('')}</ul></div>` +
+      `<div class="cards">${M.cards.map((c) => `<div class="concept-card"><h4>${esc(c.title)}</h4><p>${esc(c.text)}</p><p class="card-note"><strong>${esc(M.noteLabel)}:</strong> ${esc(c.note)}</p></div>`).join('')}</div>` +
+      `<h3 style="margin-top:22px">${esc(M.stepsTitle)}</h3>` +
+      `<ol class="steps">${M.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` +
+      `<div class="callout warn"><h4>${esc(M.openTitle)}</h4><ul>${M.open.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>` +
+      `<p class="muted">${esc(M.note)}</p>`;
+  }
+
   // ---------- RENDER ALL ----------
   function renderAll() {
     applyStaticI18n();
@@ -430,6 +446,7 @@
     document.getElementById('xdrplus-still').innerHTML =
       `<h4>${esc(T.xdrPlusStillTitle)}</h4><ul>` +
       T.xdrPlusStill.map((s) => `<li>${s}</li>`).join('') + '</ul>';
+    renderXdrMulti();
     const banner = document.getElementById('status-banner');
     if (banner) {
       banner.innerHTML = `<h4>${esc(T.statusBannerTitle)}</h4><ul>` + T.statusBanner.map((s) => `<li>${s}</li>`).join('') + '</ul>';

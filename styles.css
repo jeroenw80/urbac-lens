@@ -561,3 +561,10 @@ table.matrix td.role-name { font-weight: 600; white-space: nowrap; position: sti
 .link-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .cap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 14px; }
 .cap-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-soft); }
+
+/* ============ MEERDERE TENANTS (tab 4) ============ */
+.multi-block { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--border); }
+.multi-block h2 { margin-top: 0; }
+.multi-block .callout { margin-top: 14px; }
+.concept-card .card-note { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
+.concept-card .card-note strong { color: var(--warn); }
