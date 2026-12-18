@@ -158,8 +158,15 @@
   function fmt(tpl, p) {
     return esc(tpl).replace(/\{(\w+)\}/g, (_, k) => esc(p && p[k] != null ? p[k] : ''));
   }
+  // Parameters for a finding text. An empty role list is shown as "None" in the current language.
+  function fparams(f) {
+    const o = Object.assign({ role: f.role }, f.params);
+    if (f.key === 'sentinelInactive' && !o.roles) o.roles = T.an.none;
+    return o;
+  }
   function plain(tpl, f) {
-    return String(tpl).replace(/\{(\w+)\}/g, (_, k) => (k === 'role' ? f.role : (f.params && f.params[k]) || ''));
+    const o = fparams(f);
+    return String(tpl).replace(/\{(\w+)\}/g, (_, k) => (o[k] != null ? o[k] : ''));
   }
   function reasonText(cap) { return fmt(T.an.reasons[cap.r] || cap.r, { p: cap.p }); }
   function symBadge(cap) {
@@ -279,7 +286,8 @@
     } else if (kind === 'role') {
       const fl = result.findings.filter((f) => f.role === node.name);
       const fHtml = fl.length ? '<ul>' + fl.map((f) => `<li><span class="sev sev-${f.sev}">${esc(T.an.sevLabels[f.sev])}</span> ` +
-        `${fmt(T.an.findings[f.key].m, Object.assign({ role: f.role }, f.params))}</li>`).join('') + '</ul>' : `<p class="muted">${esc(M.noFindings)}</p>`;
+        `${fmt(T.an.findings[f.key].m, fparams(f))} ` +
+        `<button type="button" class="fix-btn" data-fi="${result.findings.indexOf(f)}">${esc(T.an.fixLabels.fixBtn)} →</button></li>`).join('') + '</ul>' : `<p class="muted">${esc(M.noFindings)}</p>`;
       body = (asg.length ? '' : `<p class="muted">${esc(M.noAssignment)}</p>`) +
         '<div class="map-lists">' + list(M.roleGroups, uniq([].concat(...asg.map((a) => a.groups)))) +
         list(M.items, uniq([].concat(...asg.map((a) => a.items)))) + '</div>' +
@@ -336,12 +344,14 @@
     const cards = T.an.sumLabels.map((l, i) =>
       `<div class="card"><div class="num">${nums[i]}</div><div class="label">${esc(l)}</div></div>`).join('');
 
-    const findRows = result.findings.map((f) => {
+    const findRows = result.findings.map((f, i) => {
       const t = T.an.findings[f.key];
-      return `<tr><td><span class="sev sev-${f.sev}">${esc(T.an.sevLabels[f.sev])}</span></td>` +
+      return `<tr class="fix-row" data-fi="${i}" tabindex="0" role="button" aria-label="${esc(T.an.fixLabels.fixBtn)}">` +
+        `<td><span class="sev sev-${f.sev}">${esc(T.an.sevLabels[f.sev])}</span></td>` +
         `<td>${esc(f.role || T.an.general)}</td>` +
-        `<td>${fmt(t.m, Object.assign({ role: f.role }, f.params))}</td>` +
-        `<td>${fmt(t.f, Object.assign({ role: f.role }, f.params))}</td></tr>`;
+        `<td>${fmt(t.m, fparams(f))}</td>` +
+        `<td>${fmt(t.f, fparams(f))}</td>` +
+        `<td><button type="button" class="fix-btn" data-fi="${i}">${esc(T.an.fixLabels.fixBtn)} →</button></td></tr>`;
     }).join('');
 
     const head = '<th>' + esc(T.an.matrixRole) + '</th>' +
@@ -355,11 +365,48 @@
       <div class="cards" style="margin-top:12px">${cards}</div>
       ${renderAccessMap()}
       <h3 style="margin-top:22px">${esc(T.an.findTitle)}</h3>
+      <p class="muted">${esc(T.an.fixLabels.fixHint)}</p>
       <div class="table-wrap"><table><thead><tr>${T.an.findHeaders.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${findRows}</tbody></table></div>
       <h3 style="margin-top:22px">${esc(T.an.matrixTitle)}</h3>
       <p class="muted">${esc(T.an.matrixLegend)}</p>
       <div class="table-wrap"><table class="matrix"><thead><tr>${head}</tr></thead><tbody>${matRows}</tbody></table></div>`;
     applyMapSel();
+  }
+
+
+  // ---------- FIX PLAN DIALOG ----------
+  function openFix(i) {
+    if (!loaded) return;
+    const f = loaded.result.findings[i]; if (!f) return;
+    const L = T.an.fixLabels; const fx = T.an.fixes[f.key]; const t = T.an.findings[f.key];
+    if (!fx) return;
+    let dlg = document.getElementById('fix-dialog');
+    if (!dlg) {
+      dlg = document.createElement('dialog'); dlg.id = 'fix-dialog'; dlg.className = 'fix-dialog';
+      dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+      document.body.appendChild(dlg);
+    }
+    const steps = fx.steps.map((s) => `<li>${esc(s)}</li>`).join('');
+    const src = (fx.src || []).map((s) => `<li><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t)}</a></li>`).join('');
+    dlg.innerHTML =
+      `<div class="fix-head"><span class="sev sev-${f.sev}">${esc(T.an.sevLabels[f.sev])}</span> ` +
+      `<strong>${esc(f.role || T.an.general)}</strong><button type="button" class="fix-x" data-close aria-label="${esc(L.fixClose)}">×</button></div>` +
+      `<h3>${esc(L.fixWhat)}</h3><p>${fmt(t.m, fparams(f))}</p>` +
+      `<h3>${esc(L.fixHow)}</h3><ol class="fix-steps">${steps}</ol>` +
+      `<h3>${esc(L.fixVerify)}</h3><p>${esc(fx.verify)}</p>` +
+      (src ? `<h3>${esc(L.fixSources)}</h3><ul class="fix-src">${src}</ul>` : '') +
+      `<p class="muted fix-note">${esc(L.fixNote)}</p>` +
+      `<div class="fix-foot"><button type="button" class="fix-btn" data-close>${esc(L.fixClose)}</button></div>`;
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+
+  function faqHtml() {
+    return (T.an.faq || []).map((q) => {
+      const st = (q.steps || []).map((s) => `<li>${esc(s)}</li>`).join('');
+      const sr = (q.src || []).map((s) => `<li><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${esc(s.t)}</a></li>`).join('');
+      return `<details class="faq"><summary>${esc(q.q)}</summary><p>${esc(q.a)}</p>` +
+        (st ? `<ol class="fix-steps">${st}</ol>` : '') + (sr ? `<ul class="fix-src">${sr}</ul>` : '') + '</details>';
+    }).join('');
   }
 
   function renderDiagnose() {
@@ -381,7 +428,8 @@
         <p style="margin:4px 0"><strong>${esc(T.an.urbacLabel)}</strong></p>${li(A.urbac)}
         <p style="margin:8px 0 4px"><strong>${esc(T.an.azureLabel)}</strong></p><p style="margin:0">${esc(A.azure)}</p></div>
       <div class="callout warn"><h4>${esc(T.an.causesTitle)}</h4>${li(A.causes)}</div>
-      ${roleTbl}`;
+      ${roleTbl}
+      <h3 style="margin-top:26px">${esc(T.an.faqTitle)}</h3><p class="muted">${esc(T.an.faqIntro)}</p>${faqHtml()}`;
     sel.onchange = () => { dxAction = sel.value; renderDiagnose(); };
   }
 
@@ -399,6 +447,8 @@
     // Access map: click or keyboard on a node, a link in the detail panel, or an empty spot to clear.
     const body = document.getElementById('an-body');
     body.addEventListener('click', (e) => {
+      const fix = e.target.closest('[data-fi]');
+      if (fix) { openFix(Number(fix.dataset.fi)); return; }
       const link = e.target.closest('[data-sel]');
       const nd = e.target.closest('.map-node');
       if (link) setMapSel(link.dataset.sel);
@@ -406,6 +456,8 @@
       else if (e.target.closest('.map-wrap')) setMapSel(null);
     });
     body.addEventListener('keydown', (e) => {
+      const fr = e.target.closest && e.target.closest('tr.fix-row');
+      if (fr && e.target === fr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openFix(Number(fr.dataset.fi)); return; }
       const nd = e.target.closest && e.target.closest('.map-node');
       if (nd && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setMapSel(nd.dataset.id === mapSel ? null : nd.dataset.id); }
       else if (e.key === 'Escape' && mapSel) setMapSel(null);
@@ -575,7 +627,8 @@
 
     addSheet(wb, T.sheetNames.findings, A.findHeaders, result.findings.map((f) => {
       const t = A.findings[f.key];
-      return [A.sevLabels[f.sev], f.role || A.general, plain(t.m, f), plain(t.f, f)];
+      return [A.sevLabels[f.sev], f.role || A.general, plain(t.m, f), plain(t.f, f),
+        (A.fixes[f.key] ? A.fixes[f.key].steps.map((s, n) => (n + 1) + '. ' + s).join('\n') : '')];
     }));
 
     addSheet(wb, T.sheetNames.matrix, [A.matrixRole].concat(X.ACTIONS.map((a) => A.actions[a].label)),

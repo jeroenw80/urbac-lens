@@ -102,7 +102,7 @@
   // ---------- capabilities ----------
   const ACTIONS = ['viewIncidents', 'assignIncident', 'assignSentinelIncident', 'responseActions', 'liveResponse',
     'liveResponseAdv', 'huntingXdr', 'huntingSentinel', 'detectionTuning', 'automationRules', 'runPlaybook',
-    'managePlaybooks', 'manageRoles'];
+    'managePlaybooks', 'manageRoles', 'emailQuarantine', 'emailHunting', 'emailContent', 'vmHandling', 'fileCollection'];
 
   function sentinelGate(r, ctx) {
     if (ctx.sentinelActive === false) return { s: 'partial', r: 'sentinelInactive' };
@@ -136,6 +136,15 @@
         return need(r, 'Playbooks (manage)') || sentinelGate(r, ctx) || { s: 'partial', r: 'logicAppAzure' };
       case 'runPlaybook':
         return has(r, 'Playbooks (manage)') ? { s: 'partial', r: 'playbookAzure' } : { s: 'partial', r: 'playbookNoPerm' };
+      case 'emailQuarantine': return need(r, 'Security data basics (read)') || need(r, 'Email & collaboration quarantine (manage)') || ok;
+      case 'emailHunting': return need(r, 'Security data basics (read)') || need(r, 'Email & collaboration metadata (read)') || ok;
+      case 'emailContent':
+        return need(r, 'Security data basics (read)') || need(r, 'Email & collaboration metadata (read)') ||
+          (hasLike(r, 'collaboration content') ? ok : { s: 'no', r: 'missingPerm', p: 'Email & collaboration content (read)' });
+      case 'vmHandling':
+        return need(r, 'Vulnerability management (read)') ||
+          (hasAny(r, ['Exception handling (manage)', 'Remediation handling (manage)']) ? ok : { s: 'no', r: 'missingPerm', p: 'Exception handling (manage) / Remediation handling (manage)' });
+      case 'fileCollection': return need(r, 'File collection (manage)') || ok;
       case 'manageRoles': return authManage(r) ? ok : { s: 'no', r: 'missingPerm', p: 'Authorization (Read and manage)' };
       default: return { s: 'no', r: 'missingPerm', p: action };
     }
@@ -149,7 +158,11 @@
     const add = (sev, key, role, params) => F.push({ sev, key, role: role ? role.name : '', params: params || {} });
 
     const anySentinelRef = roles.some((r) => sentinelColl(r) || usesSentinelPerms(r));
-    if (parsed.sentinelActive === false) add(anySentinelRef ? 'high' : 'info', 'sentinelInactive', null);
+    if (parsed.sentinelActive === false) {
+      add(anySentinelRef ? 'high' : 'info', 'sentinelInactive', null, {
+        n: roles.filter((r) => sentinelColl(r) || usesSentinelPerms(r)).length, total: roles.length,
+        roles: roles.filter(usesSentinelPerms).map((r) => r.name).join(', ') });
+    }
     if (parsed.sentinelActive === null) add('info', 'activationUnknown', null);
     const anyColl = roles.some(sentinelColl);
 
@@ -163,6 +176,12 @@
       if (hasAny(r, ['Security settings (Select all permissions)', 'Core security settings (manage)', 'System settings (Read and manage)']))
         add('med', 'settingsManage', r);
       if (has(r, 'Advanced live response (manage)')) add('info', 'advLive', r);
+      if (/reader|viewer|lezer|read-?only/i.test(r.name) && r.perms.some((p) => /\(manage\)|read and manage|select all|execute|approve/i.test(p)))
+        add('high', 'readerWithManage', r);
+      if (hasLike(r, 'collaboration content: all emails')) add('info', 'emailContent', r);
+      const who = r.name + ' ' + r.assignments.map((x) => x.name + ' ' + x.groups.join(' ')).join(' ');
+      if (/\b(automation|service|svc|bot|connector|integration|api)\b/i.test(who)) add('med', 'serviceAccount', r);
+      if (/\b(vendor|vendors|external|extern\w*|leverancier\w*|supplier|mssp|partner)\b/i.test(r.name + ' ' + (r.description || ''))) add('info', 'vendorExternal', r);
       if (has(r, 'Execute hard actions')) add('info', 'execHard', r);
       if (!sentinelColl(r) && (anyColl || parsed.sentinelActive === true) &&
           (has(r, 'Alerts (manage)') || usesSentinelPerms(r)))
@@ -175,6 +194,8 @@
         if (g.length && g.every((x) => !/pim/i.test(x))) add('info', 'noPim', r, { groups: g.join('; ') });
       }
     });
+    const allS = roles.filter((r) => r.assignments.some((x) => x.sources.some((s) => /^all data sources$/i.test(s))));
+    if (allS.length) add('info', 'allSources', null, { n: allS.length, total: roles.length, roles: allS.map((r) => r.name).join(', ') });
     const dup = roles.filter((r) => new Set(r.permsRaw).size !== r.permsRaw.length);
     if (dup.length) add('info', 'duplicates', null, { n: dup.length });
     if (roles.some((r) => hasLike(r, 'Playbooks'))) add('info', 'playbookOperator', null);

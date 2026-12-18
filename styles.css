@@ -568,3 +568,32 @@ table.matrix td.role-name { font-weight: 600; white-space: nowrap; position: sti
 .multi-block .callout { margin-top: 14px; }
 .concept-card .card-note { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
 .concept-card .card-note strong { color: var(--warn); }
+
+/* ---- Fix plan ---- */
+tr.fix-row { cursor: pointer; }
+tr.fix-row:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.fix-btn { background: transparent; color: var(--primary); border: 1px solid rgba(56, 232, 255, .45); border-radius: 6px; padding: 4px 10px;
+  font-family: var(--mono); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.fix-btn:hover { background: rgba(56, 232, 255, .12); box-shadow: 0 0 12px var(--glow); }
+.fix-dialog { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; padding: 20px 24px; color: var(--ink);
+  background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: var(--radius); box-shadow: var(--shadow); }
+.fix-dialog::backdrop { background: rgba(2, 5, 10, .75); }
+.fix-dialog h3 { margin: 16px 0 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--primary); font-family: var(--mono); }
+.fix-head { display: flex; align-items: center; gap: 10px; }
+.fix-x { margin-left: auto; background: none; border: 0; color: var(--muted); font-size: 24px; line-height: 1; cursor: pointer; }
+.fix-x:hover { color: var(--ink); }
+.fix-steps { padding-left: 22px; margin: 0; }
+.fix-steps li { margin: 0 0 8px; line-height: 1.5; }
+.fix-src { padding-left: 18px; margin: 0; }
+.fix-src a { color: var(--primary); }
+.fix-note { margin-top: 16px; font-size: 13px; }
+.fix-foot { margin-top: 14px; text-align: right; }
+@media print { .fix-dialog, .fix-btn { display: none !important; } }
+
+.faq { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel-soft); margin: 8px 0; padding: 0 14px; }
+.faq summary { cursor: pointer; padding: 11px 0; font-weight: 600; color: var(--ink); }
+.faq summary:hover { color: var(--primary); }
+.faq[open] { border-color: rgba(56, 232, 255, .4); }
+.faq[open] summary { color: var(--primary); }
+.faq > p { margin: 2px 0 10px; color: var(--ink-soft); }
+.faq .fix-steps, .faq .fix-src { margin-bottom: 12px; }

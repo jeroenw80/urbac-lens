@@ -19,8 +19,8 @@ URBAC Lens is een webtool die helpt bij de overstap van Sentinel-rollen (Azure R
 4. **XDR + Sentinel scenario:** wat automatisch meekomt en wat je nog zelf moet doen, met een blok over meerdere tenants (MTO, governance relationships en Lighthouse)
 5. **Scope-voorbeelden:** 14 voorbeelden voor Endpoint, Identity, Email, Sentinel en een MSSP-analist in een andere tenant
 6. **Permissiecatalogus:** welke rol welke permissie heeft
-7. **Rollen-analyse (CSV):** upload de export van je URBAC-rollen en zie risico's, gaten en wat elke rol wel en niet kan. Een klikbare toegangskaart toont welke groep via welke rol bij welke data sources en workspaces komt. De uitkomst exporteer je naar Excel
-8. **Waarom werkt het niet?:** diagnose per actie met de meest voorkomende oorzaken
+7. **Rollen-analyse (CSV):** upload de export van je URBAC-rollen en zie risico's, gaten en wat elke rol wel en niet kan. Een klikbare toegangskaart toont welke groep via welke rol bij welke data sources en workspaces komt. Elke bevinding heeft een stappenplan: klik erop voor wat er aan de hand is, hoe je het oplost en hoe je het resultaat controleert. De uitkomst exporteer je naar Excel
+8. **Waarom werkt het niet?:** diagnose per actie (18 acties) met de meest voorkomende oorzaken, en 14 veelvoorkomende problemen met stappen en bronnen
 
 Op de overzichtspagina staat een knop **Bronnen** met de Microsoft-documentatie waarop de inhoud is gebaseerd.
 
@@ -60,8 +60,8 @@ URBAC Lens is a web tool that helps with the move from Sentinel roles (Azure RBA
 4. **XDR + Sentinel scenario:** what carries over automatically and what you still need to do, with a block on multiple tenants (MTO, governance relationships and Lighthouse)
 5. **Scope examples:** 14 examples for Endpoint, Identity, Email, Sentinel and an MSSP analyst in another tenant
 6. **Permission catalog:** which role has which permission
-7. **Role analysis (CSV):** upload the export of your URBAC roles and see risks, gaps and what each role can and cannot do. A clickable access map shows which group reaches which data sources and workspaces through which role. Export the result to Excel
-8. **Why does it not work?:** diagnosis per action with the most common causes
+7. **Role analysis (CSV):** upload the export of your URBAC roles and see risks, gaps and what each role can and cannot do. A clickable access map shows which group reaches which data sources and workspaces through which role. Every finding has a fix plan: click it to see what is going on, how to fix it and how to check the result. Export the result to Excel
+8. **Why does it not work?:** diagnosis per action (18 actions) with the most common causes, and 14 common problems with steps and sources
 
 The overview page has a **Sources** button listing the Microsoft documentation the content is based on.
 

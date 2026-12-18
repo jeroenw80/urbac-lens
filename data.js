@@ -190,7 +190,8 @@ window.AppData = {
           "Ernst",
           "Rol",
           "Bevinding",
-          "Advies"
+          "Advies",
+          "Stappenplan"
         ],
         "matrixTitle": "Wat kan een gebruiker met deze rol?",
         "matrixRole": "Rol",
@@ -244,10 +245,600 @@ window.AppData = {
           "combined": "Gecombineerd over alle rollen van deze groep. Per data source kan het verschillen.",
           "noAssignment": "Deze rol heeft geen assignment, dus niemand krijgt hem via deze export."
         },
+        "fixLabels": {
+            "fixBtn": "Stappenplan",
+            "fixTitle": "Stappenplan",
+            "fixWhat": "Wat is er aan de hand",
+            "fixHow": "Zo los je het op",
+            "fixVerify": "Controleer het resultaat",
+            "fixSources": "Bronnen",
+            "fixClose": "Sluiten",
+            "fixHint": "Klik op een bevinding voor het stappenplan.",
+            "fixNote": "Menunamen in de Defender-portal veranderen vaak (de nieuwe navigatie is in preview). Zoek op de naam als je een menu niet vindt. Test elke wijziging eerst met een proefaccount."
+          },
+          "faq": [
+          {
+            "q": "Na het activeren van Unified RBAC zien gebruikers minder of niets meer",
+            "a": "Een workload gebruikt pas Unified RBAC nadat je hem activeert. Daarna tellen alleen de URBAC-rollen en niet meer de oude rollen per product.",
+            "steps": [
+              "Controleer of de rollen zijn geïmporteerd (Import roles) en of er assignments zijn. Bij Defender for Office 365 worden alleen rolgroepen met actieve gebruikers geïmporteerd.",
+              "Controleer in de assignment de data sources en de groepen.",
+              "Controleer het groepslidmaatschap van de gebruiker.",
+              "Noodrem: workload deactiveren zet hem terug naar het vorige model. Rollen die je in URBAC maakte gelden dan niet meer."
+            ],
+            "src": [
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Een gebruiker ziet meer dan zijn URBAC-rol toestaat",
+            "a": "Entra-rollen blijven naast URBAC gelden. Voor Sentinel worden ook Azure-rollen (ARM) nog gerespecteerd, dus iemand met meer Azure-rechten ziet meer.",
+            "steps": [
+              "Controleer de Entra-rollen van de gebruiker (Security Reader, Operator, Administrator, Global Reader).",
+              "Controleer de Azure-rollen op de workspace en resourcegroep.",
+              "Haal onbedoelde rechten weg of accepteer ze bewust. Test met een proefaccount."
+            ],
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Een wijziging aan een rol of device group werkt niet meteen",
+            "a": "Wijzigingen kunnen tijd kosten. Device groups kunnen minuten tot uren duren. Een wijziging aan een scope tag rule kan tot een uur duren en geldt alleen voor nieuw binnengekomen data.",
+            "steps": [
+              "Wacht en laat de gebruiker opnieuw inloggen.",
+              "Controleer of de wijziging is opgeslagen en of de assignment klopt.",
+              "Test pas daarna opnieuw."
+            ],
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Een gast- of MSSP-analist ziet niets",
+            "a": "Een analist uit een andere tenant heeft een delegatie nodig. Cross-tenant delegated access via governance relationships is sinds 20 oktober 2026 algemeen beschikbaar, ook voor Sentinel.",
+            "steps": [
+              "Controleer de governance relationship tussen beide tenants (tabblad 4).",
+              "Ken de rol toe aan de remote tenant group en kies data sources en workspaces.",
+              "Gastgebruikers hebben voor het toewijzen van Sentinel-incidenten ook Directory Reader nodig.",
+              "Oudere Learn-pagina's zeggen soms dat GDAP-groepen niet ondersteund worden. De nieuwste bronnen zeggen van wel."
+            ],
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              },
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              }
+            ]
+          },
+          {
+            "q": "Een gebruiker kan geen rollen aanmaken of wijzigen",
+            "a": "Voor het beheren van rollen is de permissie Authorization (manage) nodig. Global Administrator geeft niet automatisch workspace-rechten, maar mag wel rechten toewijzen.",
+            "steps": [
+              "Controleer of de gebruiker Authorization (Read and manage) heeft in een URBAC-rol.",
+              "Voor het activeren van workloads is minstens Security Administrator in Entra nodig.",
+              "Geef beheerrechten aan een kleine groep achter PIM."
+            ],
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Sentinel-tabellen zijn leeg in Advanced Hunting",
+            "a": "Zonder Sentinel-leestoegang zie je alleen XDR-tabellen.",
+            "steps": [
+              "Controleer of de gebruiker Sentinel Reader (Azure) heeft, of dat Sentinel actief is in URBAC met de workspace in de assignment.",
+              "Controleer of de workspace aan de Defender-portal is gekoppeld (onboarded).",
+              "Bij row-level scoping zie je alleen rijen binnen je scope."
+            ],
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Een gebruiker met scope (row-level) ziet geen alerts of incidenten",
+            "a": "SecurityAlerts en SecurityIncidents erven de scope niet van de brontabellen. Een incident is zichtbaar als minstens één alert binnen de scope valt.",
+            "steps": [
+              "Gebruik AlertsInfo en AlertsEvidence, of tag de Log Analytics-tabellen handmatig.",
+              "Een scoped detectie moet SentinelScope_CF projecteren, anders is de alert zonder scope.",
+              "Jupyter Notebooks werken niet voor scoped gebruikers. Playbooks en integraties ondersteunen geen scoping.",
+              "Scoped gebruikers beheren geen detection rules, playbooks of automation rules zonder aparte rol."
+            ],
+            "src": [{"t": "Configure Sentinel scoping (row-level RBAC)", "u": "https://learn.microsoft.com/en-us/defender-xdr/scoping"}]
+          },
+          {
+            "q": "Een playbook starten of maken lukt niet, ondanks Playbooks (manage)",
+            "a": "Playbooks (read/manage) in URBAC geeft niet het recht om Logic App-playbooks te draaien. Dat blijft Azure RBAC.",
+            "steps": [
+              "Geef Microsoft Sentinel Playbook Operator op de resourcegroep met de playbooks.",
+              "Wie playbooks maakt, heeft Logic App Contributor op die resourcegroep nodig.",
+              "Zolang Sentinel niet actief is in URBAC is Microsoft Sentinel Responder (Azure) nodig."
+            ],
+            "src": [
+              {
+                "t": "Roles and permissions in Microsoft Sentinel",
+                "u": "https://learn.microsoft.com/en-us/azure/sentinel/roles"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Sync-fouten tussen Azure en Defender na het activeren van Sentinel",
+            "a": "Na activatie is Unified RBAC de bron en synchroniseert Defender de toewijzingen naar Azure. Wijzigingen in Azure kunnen sync-fouten geven.",
+            "steps": [
+              "Wijzig rechten alleen nog in de Defender-portal.",
+              "Controleer of de MTP Unified RBAC-app nog User Access Administrator heeft op de workspace.",
+              "Maak wijzigingen die je in Azure deed ongedaan en doe ze opnieuw in Defender."
+            ],
+            "src": [
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Een scoped rol in Defender for Cloud Apps werkt niet meer",
+            "a": "Zodra Unified RBAC actief is, vallen enkele ingebouwde scoped rollen weg: App/instance admin, User group admin, Cloud Discovery global admin en Cloud Discovery report admin. App governance wordt alleen met Entra-rollen beheerd, behalve de tabel OAuthAppInfo in Advanced Hunting.",
+            "steps": [
+              "Bekijk de mapping van Cloud Apps-rollen en kies een gelijkwaardige URBAC-rol.",
+              "Test met een proefaccount."
+            ],
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Iets valt buiten Unified RBAC (Intune, Exchange PowerShell, DLP)",
+            "a": "Niet alles loopt via URBAC. Intune endpoint security settings worden niet ondersteund. Exchange Online PowerShell en Security & Compliance PowerShell gebruiken nog Exchange-rollen. DLP en Insider Risk Management in de Defender-portal vallen onder Microsoft Purview RBAC. Unified RBAC werkt alleen voor de Defender-portal.",
+            "steps": [
+              "Beheer die onderdelen in hun eigen model (Intune, Exchange, Purview).",
+              "Neem dat op in je rollenoverzicht per team."
+            ],
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Een gebruiker ziet geen devices (Defender for Endpoint)",
+            "a": "Per-device zichtbaarheid loopt via device groups. Een device group zonder toegewezen Entra-groepen is zichtbaar voor alle gebruikers met portaltoegang.",
+            "steps": [
+              "Controleer de device groups en de User access-stap. Die staan niet in de export.",
+              "Controleer of de rol de data source Defender for Endpoint heeft.",
+              "Wijzigingen kunnen minuten tot uren duren."
+            ],
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              }
+            ]
+          },
+          {
+            "q": "Een service principal of automation-account krijgt geen toegang tot Sentinel",
+            "a": "Toewijzen aan een service principal wordt niet ondersteund voor Sentinel in Unified RBAC.",
+            "steps": [
+              "Gebruik voor Sentinel Azure RBAC op de workspace of resourcegroep.",
+              "Geef het account alleen de rol die de koppeling nodig heeft."
+            ],
+            "src": [
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Een nieuwe tenant kan de oude rollen niet exporteren",
+            "a": "Sinds 2025 is Unified RBAC de standaard voor nieuwe Defender for Endpoint- en Defender for Identity-tenants, en sinds juli 2026 voor nieuwe Defender for Office 365 Plan 2-organisaties. Zij kunnen geen rollen uit het oude model exporteren.",
+            "steps": [
+              "Maak de rollen direct in Unified RBAC aan.",
+              "Bestaande tenants houden hun oude configuratie tot je activeert."
+            ],
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          }
+        ],
+        "faqTitle": "Veelvoorkomende problemen",
+        "faqIntro": "De problemen die in de praktijk het vaakst voorkomen, met oorzaak en wat je doet. Klik op een vraag.",
+        "fixes": {
+          "sentinelInactive": {
+            "steps": [
+              "Kies eerst de richting. Optie A: Sentinel aanzetten in Unified RBAC, zodat URBAC de bron wordt. Optie B: voorlopig bij Azure RBAC blijven. Dat is een besluit van de klant.",
+              "Optie A, stap 1: inventariseer de huidige toegang. Azure portal > Sentinel-workspace > Access control (IAM) > Role assignments. Noteer per groep of ze Sentinel Reader, Responder of Contributor hebben, en op welk niveau (workspace of resourcegroep).",
+              "Optie A, stap 2: vergelijk dat met de export. Welke groepen hebben welke URBAC-rol met 'Microsoft Sentinel: All existing and future workspaces'? Let op: 'future' betekent dat elke nieuwe workspace automatisch meekomt.",
+              "Optie A, stap 3: controleer of je mag activeren. Je hebt Security Administrator in Entra nodig, plus Subscription Owner, of User Access Administrator en Sentinel Contributor op de workspace.",
+              "Optie A, stap 4: zet Sentinel aan voor één testworkspace. Defender-portal > System > Permissions > Microsoft Defender XDR > Workload settings > Sentinel > View workspaces. Bij activeren krijgt de MTP Unified RBAC-app de rol User Access Administrator op die workspace.",
+              "Optie A, stap 5: test per rol met een proefaccount: incident bekijken en toewijzen, hunting in Sentinel-tabellen, automation rules. Zet daarna de overige workspaces aan.",
+              "Optie A, stap 6: wijzig rechten na activatie alleen nog in de Defender-portal. Wijzigingen in Azure RBAC kunnen sync-fouten geven. Playbook Operator, Automation Contributor en Workbook Contributor blijven Azure RBAC, en service principals worden niet ondersteund.",
+              "Optie B: haal de Sentinel-onderdelen uit de URBAC-rollen (Playbooks, Automation rules, Workbooks, Integrations, Content Hub en de data collection Sentinel), of laat ze bewust staan met een notitie. Dan denkt niemand dat ze werken."
+            ],
+            "verify": "Laad na je keuze de nieuwe export in deze tool. Bij optie A verdwijnt deze bevinding en zie je de Sentinel-checks in de matrix. Bij optie B wordt de ernst info.",
+            "src": [
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              },
+              {
+                "t": "Roles and permissions in Microsoft Sentinel",
+                "u": "https://learn.microsoft.com/en-us/azure/sentinel/roles"
+              }
+            ]
+          },
+          "activationUnknown": {
+            "steps": [
+              "Ga in de Defender-portal naar System > Permissions > Microsoft Defender XDR > Roles en kies Export.",
+              "Controleer dat het bestand onderaan het blok 'Activation status' heeft, met een regel voor Microsoft Sentinel.",
+              "Laad het bestand opnieuw in deze tool."
+            ],
+            "verify": "De melding over de onbekende activatiestatus verdwijnt en de Sentinel-checks in de matrix zijn niet meer 'onzeker'.",
+            "src": [
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          "noDataBasics": {
+            "steps": [
+              "Defender-portal > System > Permissions > Microsoft Defender XDR > Roles, en open de rol.",
+              "Kies Edit en ga naar Security operations > Security data. Zet Security data basics op Read.",
+              "Controleer in de assignment voor welke data sources (en bij Sentinel welke workspaces) de rol geldt.",
+              "Sla op en test met een proefaccount uit de groep."
+            ],
+            "verify": "Laad een nieuwe export: de bevinding is weg en 'Incidenten en alerts bekijken' staat voor deze rol op ja.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              }
+            ]
+          },
+          "noAlertsManage": {
+            "steps": [
+              "Bepaal of deze rol incidenten moet beheren (toewijzen, status wijzigen). Zo nee: haal de response-rechten uit de rol. Zo ja: ga door met stap 2.",
+              "Roles > de rol > Edit > Security operations > Security data. Zet Alerts op Manage.",
+              "Controleer dat Security data basics (read) ook aan staat. Dat is de voorwaarde.",
+              "Test met een proefaccount: een incident toewijzen en sluiten."
+            ],
+            "verify": "In de nieuwe export staat 'Incident toewijzen / beheren' voor deze rol op ja.",
+            "src": [
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              }
+            ]
+          },
+          "authManage": {
+            "steps": [
+              "Bepaal of dit een beheerdersrol is. Een analisten- of VM-rol hoort Authorization niet op manage te hebben: wie rollen kan beheren, kan zichzelf extra rechten geven.",
+              "Heb je beheerders nodig? Maak een aparte rol, bijvoorbeeld 'URBAC Role Admin', met Authorization (Read and manage). Ken die toe aan een kleine groep.",
+              "Zet die beheergroep achter PIM for Groups: eligible in plaats van permanent lid, met MFA, justification en een korte activeringsduur.",
+              "Zet in de oorspronkelijke rol Authorization terug naar Read: Roles > de rol > Edit > Authorization and settings > Authorization.",
+              "Let op Entra-rollen: Security Administrator en Global Administrator blijven naast URBAC gelden en geven al beheerrechten.",
+              "Test met een proefaccount: de gebruiker kan rollen zien, maar niet wijzigen."
+            ],
+            "verify": "Laad een nieuwe export: Authorization staat op Read-only en deze bevinding is weg. De beheerrol verschijnt met een kleine groep.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "PIM for Groups",
+                "u": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/concept-pim-for-groups"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          "settingsManage": {
+            "steps": [
+              "Vraag per rol welk team instellingen moet wijzigen. Meestal zijn dat engineers of beheerders, niet analisten.",
+              "Zet de rol terug naar lezen: Core security settings (read), Security settings (read-only) en System settings (read). Roles > de rol > Edit > Authorization and settings.",
+              "Maak voor wie wel mag wijzigen een aparte beheerrol voor een kleine groep, achter PIM.",
+              "Test met een proefaccount dat het team nog kan lezen wat het nodig heeft."
+            ],
+            "verify": "In de nieuwe export zijn de manage-rechten op instellingen weg bij deze rol, en deze bevinding verdwijnt.",
+            "src": [
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              },
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              }
+            ]
+          },
+          "advLive": {
+            "steps": [
+              "Beperk Advanced live response tot een kleine groep: maak een eigen rol, bijvoorbeeld 'Live response Advanced', en ken die toe aan senior responders.",
+              "Haal Advanced live response (manage) uit de algemene rollen. Houd Basic live response waar het nodig is.",
+              "Zet die groep achter PIM met justification en een korte activeringsduur.",
+              "Controleer in Defender for Endpoint (Settings > Advanced features) of live response, en de optie voor unsigned scripts, bewust aan of uit staan.",
+              "Zorg dat het gebruik terug te vinden is: controleer in je tenant waar live response-activiteit zichtbaar is (Action center en audit log)."
+            ],
+            "verify": "Alleen de aparte rol heeft nog Advanced live response (manage). Deze bevinding blijft info staan voor die ene rol, en dat klopt dan.",
+            "src": [
+              {
+                "t": "Live response in Defender for Endpoint",
+                "u": "https://learn.microsoft.com/en-us/defender-endpoint/live-response"
+              },
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              }
+            ]
+          },
+          "execHard": {
+            "steps": [
+              "Beslis wie hard actions (zoals een gebruiker uitschakelen of een device isoleren) mag uitvoeren, en wie die goedkeurt.",
+              "Wil je het vier-ogen-principe? Laat Execute hard actions bij de analisten en geef Approve hard actions alleen aan een tweede groep (senior of teamlead) in een aparte rol.",
+              "Haal Approve hard actions uit rollen die ook Execute hard actions hebben, anders keurt dezelfde persoon zijn eigen actie goed.",
+              "Test met proefaccounts hoe uitvoeren en goedkeuren in jouw tenant werken voordat je het uitrolt. Deze tool heeft dat gedrag niet in een tenant getest."
+            ],
+            "verify": "In de nieuwe export zijn Execute en Approve verdeeld over verschillende rollen. Deze bevinding blijft info staan voor de uitvoerende rol.",
+            "src": [
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              }
+            ]
+          },
+          "noSentinelColl": {
+            "steps": [
+              "Dit speelt alleen als Sentinel actief is of wordt in URBAC. Bepaal eerst of deze rol Sentinel-data moet zien.",
+              "Moet dat? Roles > de rol > Edit > Assignments > open de assignment > Data collections > Microsoft Sentinel. Kies de juiste workspaces.",
+              "Moet dat niet? Laat de data collection leeg, maar haal dan ook de Sentinel-permissies uit de rol (Playbooks, Automation rules, Workbooks, Integrations, Content Hub).",
+              "Test met een proefaccount dat een Sentinel-incident zichtbaar is."
+            ],
+            "verify": "De assignment toont Microsoft Sentinel met de gekozen workspaces in de nieuwe export, en deze bevinding is weg.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          "noAssignment": {
+            "steps": [
+              "Controleer of de rol bedoeld is voor een team of dat het een restant is.",
+              "Is hij bedoeld? Roles > de rol > Edit > Add assignment: geef een naam, kies de Entra-groep, de data sources en bij Sentinel de workspaces.",
+              "Is hij een restant? Verwijder de rol. Let op: verwijderen is definitief en haalt ook alle assignments van de rol weg.",
+              "Test bij een nieuwe assignment met een proefaccount uit de groep."
+            ],
+            "verify": "De rol heeft in de nieuwe export een assignment, of staat er niet meer in.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              }
+            ]
+          },
+          "noPim": {
+            "steps": [
+              "Open Entra > ID Governance > Privileged Identity Management > Groups en controleer of de genoemde groep daar staat. Deze tool kijkt alleen of 'PIM' in de groepsnaam staat, dus dit kan een valse melding zijn.",
+              "Staat de groep er niet in? Zet hem onder PIM for Groups en maak gebruikers eligible in plaats van permanent lid.",
+              "Stel activatie-eisen in: MFA, justification en een korte duur. Voor de hoogste rechten ook goedkeuring.",
+              "Wil je dat de tool het herkent? Zet 'PIM' in de groepsnaam."
+            ],
+            "verify": "Alle groepen met hoge rechten zijn PIM-groepen met eligible leden. Daarna verdwijnt deze bevinding als de naam het laat zien.",
+            "src": [
+              {
+                "t": "PIM for Groups",
+                "u": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/concept-pim-for-groups"
+              }
+            ]
+          },
+          "duplicates": {
+            "steps": [
+              "Geen actie nodig. Dubbele regels komen door de export: Vulnerability management staat bijvoorbeeld bij zowel Defender for Endpoint als Vulnerability Management.",
+              "De tool telt dubbele permissies één keer, dus de analyse wordt er niet door beïnvloed."
+            ],
+            "verify": "Niets te controleren.",
+            "src": [
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              }
+            ]
+          },
+          "playbookOperator": {
+            "steps": [
+              "Playbooks (read/manage) in URBAC geeft geen recht om Sentinel Logic App-playbooks te draaien. Dat blijft Azure RBAC.",
+              "Azure portal > de resourcegroep met de playbooks > Access control (IAM) > Add role assignment > Microsoft Sentinel Playbook Operator, voor de analistengroep.",
+              "Zolang Sentinel niet actief is in URBAC hebben ze daarnaast Microsoft Sentinel Responder (Azure) nodig op de workspace of resourcegroep.",
+              "Wie playbooks maakt, heeft Logic App Contributor nodig op die resourcegroep.",
+              "Automation Contributor is voor de Sentinel-dienst zelf (automation rules die playbooks starten) en niet voor gebruikers."
+            ],
+            "verify": "Een proefaccount uit de analistengroep kan een playbook handmatig starten vanuit een incident.",
+            "src": [
+              {
+                "t": "Roles and permissions in Microsoft Sentinel",
+                "u": "https://learn.microsoft.com/en-us/azure/sentinel/roles"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          "readerWithManage": {
+            "steps": [
+              "Open de rol: Defender-portal > System > Permissions > Microsoft Defender XDR > Roles, en bekijk de permissies.",
+              "Is lezen genoeg voor de doelgroep? Zet dan alle manage-, execute- en approve-rechten terug naar read of haal ze weg.",
+              "Hebben ze die rechten echt nodig? Hernoem dan de rol (Edit > naam) en controleer of de groep die erin zit dat mag.",
+              "Test met een proefaccount uit de groep."
+            ],
+            "verify": "In de nieuwe export heeft de rol geen schrijfrechten meer, of een naam die bij de rechten past.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              }
+            ]
+          },
+          "emailContent": {
+            "steps": [
+              "Bepaal welk team de inhoud van e-mails echt nodig heeft, bijvoorbeeld voor phishingonderzoek.",
+              "Laat analisten alleen 'Emails associated with alerts' en 'Quarantine Emails' lezen. Haal 'All Emails' weg: Roles > de rol > Edit > Security operations > Raw data (Email & collaboration).",
+              "Geef 'All Emails' alleen aan een kleine groep (bijvoorbeeld incident response) achter PIM.",
+              "Stem af met de functionaris gegevensbescherming wie e-mailinhoud mag inzien en leg dat vast.",
+              "Test met een proefaccount dat analisten nog kunnen werken aan alerts met e-mail."
+            ],
+            "verify": "In de nieuwe export heeft alleen de kleine groep 'All Emails (read)'. Deze bevinding blijft alleen bij die rol staan.",
+            "src": [
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              }
+            ]
+          },
+          "serviceAccount": {
+            "steps": [
+              "Bevestig wat het account doet (bijvoorbeeld een koppeling met een ander product) en wie er eigenaar van is.",
+              "Geef alleen de permissies die de koppeling nodig heeft. Haal de rest weg uit de rol.",
+              "Voorkom interactief gebruik: beperk inloggen met Conditional Access (bekende locaties) en laat een mens er niet mee werken.",
+              "Zet het wachtwoord of geheim in een kluis en roteer het regelmatig.",
+              "Let op: service principals worden niet ondersteund voor Sentinel in URBAC. Voor Sentinel blijft dat Azure RBAC.",
+              "Is het een tijdelijke oplossing? Spreek een einddatum of controlemoment af en zet dat bij de rol."
+            ],
+            "verify": "De rol heeft alleen nog de permissies die de koppeling nodig heeft, het account heeft een eigenaar en de inlogs zijn beperkt.",
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          "vendorExternal": {
+            "steps": [
+              "Controleer of de rol alleen leesrechten heeft. Is dat zo, dan is het risico kleiner.",
+              "Beperk de scope: kies alleen de data sources die de partij nodig heeft. Voor Endpoint bepalen device groups welke devices zichtbaar zijn. Die staan niet in de export, dus controleer ze in de Defender-portal.",
+              "Externe accounts: gebruik gastaccounts met een einddatum en een periodieke toegangsreview (Entra access reviews of entitlement management).",
+              "Eis MFA en Conditional Access voor externe accounts.",
+              "Gastgebruikers hebben voor het toewijzen van Sentinel-incidenten ook Directory Reader nodig. Gaat het om een MSSP in een andere tenant, gebruik dan een governance relationship (tabblad 4).",
+              "Leg vast wie de contactpersoon en eigenaar is en tot wanneer het contract loopt."
+            ],
+            "verify": "De rol heeft een bewuste scope, de accounts hebben een einddatum en de eigenaar is bekend.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          "allSources": {
+            "steps": [
+              "Open de assignments: Roles > de rol > Edit > Assignments.",
+              "Bepaal per team welke services nodig zijn: Endpoint, Office 365, Identity, Cloud Apps, Cloud, Exposure Management, Threat Intelligence, Security for AI.",
+              "Vervang 'All data sources' door de gekozen services. Let op de optie 'Include future data sources automatically': zet die alleen aan als het team ook nieuwe services moet krijgen.",
+              "Maak per team een eigen assignment in plaats van een rol te dupliceren.",
+              "Test met een proefaccount dat het team nog ziet wat het nodig heeft."
+            ],
+            "verify": "In de nieuwe export staan bij de rollen alleen de bedoelde data sources.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          }
+        },
         "findings": {
           "sentinelInactive": {
-            "m": "De Sentinel-workload is niet actief in Unified RBAC. Sentinel-permissies en Sentinel-datacollecties in deze rollen doen niets; voor Sentinel geldt nog Azure RBAC.",
-            "f": "Activeer Sentinel per workspace (System → Permissions → Workload settings) of ken Azure-rollen toe (Sentinel Responder/Reader/Contributor)."
+            "m": "Sentinel is nog niet aangezet in Unified RBAC, terwijl {n} van {total} rollen er wel naar verwijzen. De Sentinel-onderdelen in die rollen doen daarom nu niets: Azure RBAC bepaalt de toegang. Rollen met Sentinel-permissies (Playbooks, Automation rules, Workbooks, Integrations, Content Hub): {roles}.",
+            "f": "Kies: Sentinel per workspace aanzetten in Unified RBAC, of bij Azure RBAC blijven en de Sentinel-onderdelen uit de rollen halen. Open het stappenplan."
           },
           "activationUnknown": {
             "m": "De export bevat geen activatiestatus voor Sentinel, dus Sentinel-checks zijn onzeker.",
@@ -296,6 +887,26 @@ window.AppData = {
           "playbookOperator": {
             "m": "Playbooks (read/manage) in URBAC geeft niet het recht om Sentinel Logic App-playbooks te runnen. Dat vraagt de Azure-rol Playbook Operator op de playbook-resourcegroep, die (nog) niet in URBAC bestaat.",
             "f": "Ken Playbook Operator toe aan de analystengroep op de playbook-RG."
+          },
+          "readerWithManage": {
+            "m": "Rol {role} heet een lees- of kijkrol, maar heeft manage-, execute- of approve-rechten. De naam geeft een verkeerd beeld van wat gebruikers mogen.",
+            "f": "Haal de schrijfrechten weg, of hernoem de rol zodat de naam klopt."
+          },
+          "emailContent": {
+            "m": "Rol {role} mag de inhoud van alle e-mails lezen (Email & collaboration content: All Emails). Dat raakt privacy en de AVG.",
+            "f": "Beperk tot e-mails die bij alerts horen en quarantaine, tenzij het team alle inhoud echt nodig heeft."
+          },
+          "serviceAccount": {
+            "m": "Rol {role} lijkt bedoeld voor een automation- of service-account (de naam van de assignment of groep wijst daarop). Zo'n account heeft meestal geen MFA of PIM, dus elk recht telt zwaarder.",
+            "f": "Geef minimale rechten, beveilig het account en controleer of het nog nodig is."
+          },
+          "vendorExternal": {
+            "m": "Rol {role} lijkt bedoeld voor een externe partij. Dat vraagt extra aandacht voor scope, accounts en looptijd.",
+            "f": "Controleer scope, gastaccounts en einddatum."
+          },
+          "allSources": {
+            "m": "{n} van {total} rollen gelden voor alle data sources in plaats van een gekozen set services. Rollen: {roles}.",
+            "f": "Controleer per team welke services echt nodig zijn."
           }
         },
         "reasons": {
@@ -466,6 +1077,72 @@ window.AppData = {
             "causes": [
               "Authorization alleen Read-only.",
               "Alleen een Entra-rol met beperkte rechten."
+            ]
+          },
+          "emailQuarantine": {
+            "label": "E-mail in quarantaine beheren (vrijgeven, verwijderen)",
+            "urbac": [
+              "Security data basics (read)",
+              "Email & collaboration quarantine (manage)"
+            ],
+            "azure": "Geen.",
+            "causes": [
+              "Rol mist Email & collaboration quarantine (manage).",
+              "Defender for Office 365 is geen data source in de assignment.",
+              "Unified RBAC is voor Email & collaboration niet actief (kijk bij Activation status in de export).",
+              "Exchange Online PowerShell en Security & Compliance PowerShell gebruiken nog Exchange-rollen. URBAC geldt daar niet."
+            ]
+          },
+          "emailHunting": {
+            "label": "Hunten in e-mailtabellen (bijv. EmailEvents)",
+            "urbac": [
+              "Security data basics (read)",
+              "Email & collaboration metadata (read)"
+            ],
+            "azure": "Geen.",
+            "causes": [
+              "Rol mist Email & collaboration metadata (read).",
+              "Defender for Office 365 is geen data source in de assignment.",
+              "Unified RBAC is voor Email & collaboration niet actief, of de licentie is geen Plan 2 (trials werden in eerste instantie niet ondersteund)."
+            ]
+          },
+          "emailContent": {
+            "label": "E-mailinhoud bekijken (preview, download)",
+            "urbac": [
+              "Security data basics (read)",
+              "Email & collaboration metadata (read)",
+              "Email & collaboration content (read)"
+            ],
+            "azure": "Geen.",
+            "causes": [
+              "Rol mist een Email & collaboration content (read)-permissie.",
+              "Voor een preview is ook metadata (read) nodig.",
+              "Defender for Office 365 is geen data source in de assignment."
+            ]
+          },
+          "vmHandling": {
+            "label": "Kwetsbaarheden: uitzonderingen en remediatie beheren",
+            "urbac": [
+              "Vulnerability management (read)",
+              "Exception handling (manage) en/of Remediation handling (manage)"
+            ],
+            "azure": "Geen.",
+            "causes": [
+              "Rol mist Exception handling (manage) of Remediation handling (manage).",
+              "De data source Defender for Endpoint & Defender Vulnerability Management staat niet in de assignment.",
+              "Endpoints & Vulnerability Management is niet actief in Unified RBAC (kijk bij Activation status in de export)."
+            ]
+          },
+          "fileCollection": {
+            "label": "Bestanden en onderzoekspakket verzamelen",
+            "urbac": [
+              "File collection (manage)"
+            ],
+            "azure": "Geen.",
+            "causes": [
+              "Rol mist File collection (manage).",
+              "De device group van het device valt buiten de scope van de gebruiker.",
+              "Alleen voor devices in Defender for Endpoint."
             ]
           }
         }
@@ -1679,7 +2356,8 @@ window.AppData = {
           "Severity",
           "Role",
           "Finding",
-          "Recommendation"
+          "Recommendation",
+          "Fix plan"
         ],
         "matrixTitle": "What can a user with this role do?",
         "matrixRole": "Role",
@@ -1733,10 +2411,600 @@ window.AppData = {
           "combined": "Combined across all roles of this group. It can differ per data source.",
           "noAssignment": "This role has no assignment, so nobody gets it through this export."
         },
+        "fixLabels": {
+            "fixBtn": "Fix plan",
+            "fixTitle": "Fix plan",
+            "fixWhat": "What is going on",
+            "fixHow": "How to fix it",
+            "fixVerify": "Check the result",
+            "fixSources": "Sources",
+            "fixClose": "Close",
+            "fixHint": "Click a finding for the fix plan.",
+            "fixNote": "Menu names in the Defender portal change often (the new navigation is in preview). Search for the name if you cannot find a menu. Test every change with a test account first."
+          },
+          "faq": [
+          {
+            "q": "After activating Unified RBAC users see less or nothing",
+            "a": "A workload only uses Unified RBAC after you activate it. From then on only the URBAC roles count and no longer the old per-product roles.",
+            "steps": [
+              "Check that the roles were imported (Import roles) and that assignments exist. For Defender for Office 365 only role groups with active users are imported.",
+              "Check the data sources and groups in the assignment.",
+              "Check the user's group membership.",
+              "Emergency brake: deactivating the workload reverts it to the previous model. Roles you created in URBAC then stop applying."
+            ],
+            "src": [
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "A user sees more than their URBAC role allows",
+            "a": "Entra roles still apply next to URBAC. For Sentinel, Azure roles (ARM) are also still respected, so someone with more Azure permissions sees more.",
+            "steps": [
+              "Check the user's Entra roles (Security Reader, Operator, Administrator, Global Reader).",
+              "Check the Azure roles on the workspace and resource group.",
+              "Remove unintended permissions or accept them on purpose. Test with a test account."
+            ],
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "A change to a role or device group does not work right away",
+            "a": "Changes can take time. Device groups can take minutes to hours. A change to a scope tag rule can take up to an hour and only applies to newly ingested data.",
+            "steps": [
+              "Wait and let the user sign in again.",
+              "Check that the change was saved and the assignment is correct.",
+              "Only then test again."
+            ],
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "A guest or MSSP analyst sees nothing",
+            "a": "An analyst from another tenant needs a delegation. Cross-tenant delegated access through governance relationships has been generally available since 20 October 2026, also for Sentinel.",
+            "steps": [
+              "Check the governance relationship between the two tenants (tab 4).",
+              "Assign the role to the remote tenant group and choose data sources and workspaces.",
+              "Guest users also need Directory Reader to assign Sentinel incidents.",
+              "Older Learn pages sometimes say GDAP groups are not supported. The newest sources say they are."
+            ],
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              },
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              }
+            ]
+          },
+          {
+            "q": "A user cannot create or change roles",
+            "a": "Managing roles needs the Authorization (manage) permission. Global Administrator does not automatically get workspace permissions, but can assign permissions.",
+            "steps": [
+              "Check that the user has Authorization (Read and manage) in a URBAC role.",
+              "Activating workloads needs at least Security Administrator in Entra.",
+              "Give admin rights to a small group behind PIM."
+            ],
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Sentinel tables are empty in Advanced Hunting",
+            "a": "Without Sentinel read access you only see XDR tables.",
+            "steps": [
+              "Check that the user has Sentinel Reader (Azure), or that Sentinel is active in URBAC with the workspace in the assignment.",
+              "Check that the workspace is onboarded to the Defender portal.",
+              "With row-level scoping you only see rows inside your scope."
+            ],
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          {
+            "q": "A user with a scope (row-level) sees no alerts or incidents",
+            "a": "SecurityAlerts and SecurityIncidents do not inherit scope from the source tables. An incident is visible if at least one alert is in scope.",
+            "steps": [
+              "Use AlertsInfo and AlertsEvidence, or tag the Log Analytics tables manually.",
+              "A scoped detection must project SentinelScope_CF, otherwise the alert has no scope.",
+              "Jupyter Notebooks do not work for scoped users. Playbooks and integrations do not support scoping.",
+              "Scoped users cannot manage detection rules, playbooks or automation rules without a separate role."
+            ],
+            "src": [{"t": "Configure Sentinel scoping (row-level RBAC)", "u": "https://learn.microsoft.com/en-us/defender-xdr/scoping"}]
+          },
+          {
+            "q": "Starting or creating a playbook fails despite Playbooks (manage)",
+            "a": "Playbooks (read/manage) in URBAC does not give the right to run Logic App playbooks. That stays Azure RBAC.",
+            "steps": [
+              "Give Microsoft Sentinel Playbook Operator on the resource group with the playbooks.",
+              "Anyone who builds playbooks needs Logic App Contributor on that resource group.",
+              "As long as Sentinel is not active in URBAC, Microsoft Sentinel Responder (Azure) is needed."
+            ],
+            "src": [
+              {
+                "t": "Roles and permissions in Microsoft Sentinel",
+                "u": "https://learn.microsoft.com/en-us/azure/sentinel/roles"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Sync errors between Azure and Defender after activating Sentinel",
+            "a": "After activation Unified RBAC is the source and Defender syncs the assignments to Azure. Changes made in Azure can cause sync errors.",
+            "steps": [
+              "Change permissions only in the Defender portal.",
+              "Check that the MTP Unified RBAC app still has User Access Administrator on the workspace.",
+              "Undo the changes you made in Azure and redo them in Defender."
+            ],
+            "src": [
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "A scoped role in Defender for Cloud Apps no longer works",
+            "a": "Once Unified RBAC is active, some built-in scoped roles are gone: App/instance admin, User group admin, Cloud Discovery global admin and Cloud Discovery report admin. App governance is managed with Entra roles only, except the OAuthAppInfo table in Advanced Hunting.",
+            "steps": [
+              "Look at the mapping of Cloud Apps roles and choose an equivalent URBAC role.",
+              "Test with a test account."
+            ],
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "Something falls outside Unified RBAC (Intune, Exchange PowerShell, DLP)",
+            "a": "Not everything runs through URBAC. Intune endpoint security settings are not supported. Exchange Online PowerShell and Security & Compliance PowerShell still use Exchange roles. DLP and Insider Risk Management in the Defender portal fall under Microsoft Purview RBAC. Unified RBAC only works for the Defender portal.",
+            "steps": [
+              "Manage those parts in their own model (Intune, Exchange, Purview).",
+              "Include that in your role overview per team."
+            ],
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "A user sees no devices (Defender for Endpoint)",
+            "a": "Per-device visibility runs through device groups. A device group with no assigned Entra groups is visible to all users with portal access.",
+            "steps": [
+              "Check the device groups and the User access step. They are not in the export.",
+              "Check that the role has the Defender for Endpoint data source.",
+              "Changes can take minutes to hours."
+            ],
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              }
+            ]
+          },
+          {
+            "q": "A service principal or automation account gets no access to Sentinel",
+            "a": "Assigning to a service principal is not supported for Sentinel in Unified RBAC.",
+            "steps": [
+              "For Sentinel use Azure RBAC on the workspace or resource group.",
+              "Give the account only the role the integration needs."
+            ],
+            "src": [
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          {
+            "q": "A new tenant cannot export the old roles",
+            "a": "Since 2025 Unified RBAC is the default for new Defender for Endpoint and Defender for Identity tenants, and since July 2026 for new Defender for Office 365 Plan 2 organisations. They cannot export roles from the old model.",
+            "steps": [
+              "Create the roles directly in Unified RBAC.",
+              "Existing tenants keep their old configuration until you activate."
+            ],
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          }
+        ],
+        "faqTitle": "Common problems",
+        "faqIntro": "The problems seen most often in practice, with the cause and what to do. Click a question.",
+        "fixes": {
+          "sentinelInactive": {
+            "steps": [
+              "Choose the direction first. Option A: turn Sentinel on in Unified RBAC, so URBAC becomes the source. Option B: stay on Azure RBAC for now. This is the customer's decision.",
+              "Option A, step 1: take stock of current access. Azure portal > Sentinel workspace > Access control (IAM) > Role assignments. Note per group whether they have Sentinel Reader, Responder or Contributor, and at which level (workspace or resource group).",
+              "Option A, step 2: compare that with the export. Which groups have which URBAC role with 'Microsoft Sentinel: All existing and future workspaces'? Note that 'future' means every new workspace comes along automatically.",
+              "Option A, step 3: check you are allowed to activate. You need Security Administrator in Entra, plus Subscription Owner, or User Access Administrator and Sentinel Contributor on the workspace.",
+              "Option A, step 4: turn Sentinel on for one test workspace. Defender portal > System > Permissions > Microsoft Defender XDR > Workload settings > Sentinel > View workspaces. Activating gives the MTP Unified RBAC app the User Access Administrator role on that workspace.",
+              "Option A, step 5: test each role with a test account: view and assign an incident, hunt in Sentinel tables, automation rules. Then turn on the remaining workspaces.",
+              "Option A, step 6: after activation, change permissions only in the Defender portal. Changes in Azure RBAC can cause sync errors. Playbook Operator, Automation Contributor and Workbook Contributor stay Azure RBAC, and service principals are not supported.",
+              "Option B: remove the Sentinel parts from the URBAC roles (Playbooks, Automation rules, Workbooks, Integrations, Content Hub and the Sentinel data collection), or leave them on purpose with a note. Then nobody assumes they work."
+            ],
+            "verify": "Load the new export into this tool after your choice. With option A this finding disappears and the Sentinel checks in the matrix apply. With option B the severity drops to info.",
+            "src": [
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              },
+              {
+                "t": "Roles and permissions in Microsoft Sentinel",
+                "u": "https://learn.microsoft.com/en-us/azure/sentinel/roles"
+              }
+            ]
+          },
+          "activationUnknown": {
+            "steps": [
+              "In the Defender portal go to System > Permissions > Microsoft Defender XDR > Roles and choose Export.",
+              "Check that the file has an 'Activation status' block at the bottom, with a line for Microsoft Sentinel.",
+              "Load the file into this tool again."
+            ],
+            "verify": "The message about the unknown activation status disappears and the Sentinel checks in the matrix are no longer 'uncertain'.",
+            "src": [
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          "noDataBasics": {
+            "steps": [
+              "Defender portal > System > Permissions > Microsoft Defender XDR > Roles, and open the role.",
+              "Choose Edit and go to Security operations > Security data. Set Security data basics to Read.",
+              "Check in the assignment which data sources (and for Sentinel which workspaces) the role applies to.",
+              "Save and test with a test account from the group."
+            ],
+            "verify": "Load a new export: the finding is gone and 'View incidents and alerts' shows yes for this role.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              }
+            ]
+          },
+          "noAlertsManage": {
+            "steps": [
+              "Decide whether this role should manage incidents (assign, change status). If not: remove the response permissions from the role. If so: continue with step 2.",
+              "Roles > the role > Edit > Security operations > Security data. Set Alerts to Manage.",
+              "Check that Security data basics (read) is on too. That is the prerequisite.",
+              "Test with a test account: assign and close an incident."
+            ],
+            "verify": "In the new export 'Assign / manage incident' shows yes for this role.",
+            "src": [
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              }
+            ]
+          },
+          "authManage": {
+            "steps": [
+              "Decide whether this is an admin role. An analyst or VM role should not have Authorization on manage: anyone who can manage roles can give themselves extra permissions.",
+              "Do you need admins? Create a separate role, for example 'URBAC Role Admin', with Authorization (Read and manage). Assign it to a small group.",
+              "Put that admin group behind PIM for Groups: eligible instead of permanent membership, with MFA, justification and a short activation time.",
+              "Set Authorization back to Read in the original role: Roles > the role > Edit > Authorization and settings > Authorization.",
+              "Mind the Entra roles: Security Administrator and Global Administrator still apply next to URBAC and already grant admin rights.",
+              "Test with a test account: the user can see roles but not change them."
+            ],
+            "verify": "Load a new export: Authorization is Read-only and this finding is gone. The admin role shows up with a small group.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "PIM for Groups",
+                "u": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/concept-pim-for-groups"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          "settingsManage": {
+            "steps": [
+              "Ask per role which team has to change settings. Usually that is engineers or admins, not analysts.",
+              "Set the role back to read: Core security settings (read), Security settings (read-only) and System settings (read). Roles > the role > Edit > Authorization and settings.",
+              "For those who do need to change settings, create a separate admin role for a small group, behind PIM.",
+              "Test with a test account that the team can still read what it needs."
+            ],
+            "verify": "In the new export the manage permissions on settings are gone from this role, and this finding disappears.",
+            "src": [
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              },
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              }
+            ]
+          },
+          "advLive": {
+            "steps": [
+              "Limit Advanced live response to a small group: create a dedicated role, for example 'Live response Advanced', and assign it to senior responders.",
+              "Remove Advanced live response (manage) from the general roles. Keep Basic live response where needed.",
+              "Put that group behind PIM with justification and a short activation time.",
+              "In Defender for Endpoint (Settings > Advanced features) check that live response, and the option for unsigned scripts, are on or off on purpose.",
+              "Make sure use can be traced: check in your tenant where live response activity is visible (Action center and audit log)."
+            ],
+            "verify": "Only the dedicated role still has Advanced live response (manage). This finding stays as info for that one role, and that is correct.",
+            "src": [
+              {
+                "t": "Live response in Defender for Endpoint",
+                "u": "https://learn.microsoft.com/en-us/defender-endpoint/live-response"
+              },
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              }
+            ]
+          },
+          "execHard": {
+            "steps": [
+              "Decide who may run hard actions (such as disabling a user or isolating a device), and who approves them.",
+              "Want the four-eyes principle? Keep Execute hard actions with the analysts and give Approve hard actions only to a second group (senior or team lead) in a separate role.",
+              "Remove Approve hard actions from roles that also have Execute hard actions, otherwise the same person approves their own action.",
+              "Test with test accounts how running and approving work in your tenant before you roll it out. This tool has not tested that behaviour in a tenant."
+            ],
+            "verify": "In the new export Execute and Approve are spread over different roles. This finding stays as info for the executing role.",
+            "src": [
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              }
+            ]
+          },
+          "noSentinelColl": {
+            "steps": [
+              "This only matters when Sentinel is or becomes active in URBAC. First decide whether this role should see Sentinel data.",
+              "Should it? Roles > the role > Edit > Assignments > open the assignment > Data collections > Microsoft Sentinel. Choose the right workspaces.",
+              "Should it not? Leave the data collection empty, but then also remove the Sentinel permissions from the role (Playbooks, Automation rules, Workbooks, Integrations, Content Hub).",
+              "Test with a test account that a Sentinel incident is visible."
+            ],
+            "verify": "The assignment shows Microsoft Sentinel with the chosen workspaces in the new export, and this finding is gone.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          "noAssignment": {
+            "steps": [
+              "Check whether the role is meant for a team or is a leftover.",
+              "Meant for a team? Roles > the role > Edit > Add assignment: give a name, choose the Entra group, the data sources and for Sentinel the workspaces.",
+              "A leftover? Delete the role. Note that deleting is permanent and also removes all assignments of the role.",
+              "For a new assignment, test with a test account from the group."
+            ],
+            "verify": "The role has an assignment in the new export, or is no longer listed.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              }
+            ]
+          },
+          "noPim": {
+            "steps": [
+              "Open Entra > ID Governance > Privileged Identity Management > Groups and check whether the named group is listed. This tool only checks whether 'PIM' is in the group name, so this can be a false alarm.",
+              "Not listed? Put it under PIM for Groups and make users eligible instead of permanent members.",
+              "Set activation requirements: MFA, justification and a short duration. For the highest permissions also approval.",
+              "Want the tool to recognise it? Put 'PIM' in the group name."
+            ],
+            "verify": "All groups with high permissions are PIM groups with eligible members. This finding then disappears if the name shows it.",
+            "src": [
+              {
+                "t": "PIM for Groups",
+                "u": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/concept-pim-for-groups"
+              }
+            ]
+          },
+          "duplicates": {
+            "steps": [
+              "No action needed. Duplicate lines come from the export: Vulnerability management, for example, is listed for both Defender for Endpoint and Vulnerability Management.",
+              "The tool counts duplicate permissions once, so the analysis is not affected."
+            ],
+            "verify": "Nothing to check.",
+            "src": [
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              }
+            ]
+          },
+          "playbookOperator": {
+            "steps": [
+              "Playbooks (read/manage) in URBAC does not give the right to run Sentinel Logic App playbooks. That stays Azure RBAC.",
+              "Azure portal > the resource group with the playbooks > Access control (IAM) > Add role assignment > Microsoft Sentinel Playbook Operator, for the analyst group.",
+              "As long as Sentinel is not active in URBAC they also need Microsoft Sentinel Responder (Azure) on the workspace or resource group.",
+              "Anyone who builds playbooks needs Logic App Contributor on that resource group.",
+              "Automation Contributor is for the Sentinel service itself (automation rules that start playbooks), not for users."
+            ],
+            "verify": "A test account from the analyst group can start a playbook manually from an incident.",
+            "src": [
+              {
+                "t": "Roles and permissions in Microsoft Sentinel",
+                "u": "https://learn.microsoft.com/en-us/azure/sentinel/roles"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          "readerWithManage": {
+            "steps": [
+              "Open the role: Defender portal > System > Permissions > Microsoft Defender XDR > Roles, and look at the permissions.",
+              "Is read enough for the target group? Then set all manage, execute and approve permissions back to read or remove them.",
+              "Do they really need those permissions? Then rename the role (Edit > name) and check that the group in it is allowed to have them.",
+              "Test with a test account from the group."
+            ],
+            "verify": "In the new export the role has no write permissions anymore, or a name that matches the permissions.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              }
+            ]
+          },
+          "emailContent": {
+            "steps": [
+              "Decide which team really needs the content of emails, for example for phishing investigations.",
+              "Let analysts read only 'Emails associated with alerts' and 'Quarantine Emails'. Remove 'All Emails': Roles > the role > Edit > Security operations > Raw data (Email & collaboration).",
+              "Give 'All Emails' only to a small group (for example incident response) behind PIM.",
+              "Agree with the data protection officer who may see email content and document it.",
+              "Test with a test account that analysts can still work on alerts with email."
+            ],
+            "verify": "In the new export only the small group has 'All Emails (read)'. This finding then only stays on that role.",
+            "src": [
+              {
+                "t": "Permissions in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/custom-permissions-details"
+              }
+            ]
+          },
+          "serviceAccount": {
+            "steps": [
+              "Confirm what the account does (for example an integration with another product) and who owns it.",
+              "Give only the permissions the integration needs. Remove the rest from the role.",
+              "Prevent interactive use: restrict sign-in with Conditional Access (known locations) and do not let a person work with it.",
+              "Keep the password or secret in a vault and rotate it regularly.",
+              "Note: service principals are not supported for Sentinel in URBAC. For Sentinel that stays Azure RBAC.",
+              "Is it a temporary fix? Agree on an end date or review moment and note it on the role."
+            ],
+            "verify": "The role only has the permissions the integration needs, the account has an owner and sign-ins are restricted.",
+            "src": [
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              },
+              {
+                "t": "Activate Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/activate-defender-rbac"
+              }
+            ]
+          },
+          "vendorExternal": {
+            "steps": [
+              "Check whether the role only has read permissions. If so, the risk is smaller.",
+              "Limit the scope: choose only the data sources the party needs. For Endpoint, device groups decide which devices are visible. They are not in the export, so check them in the Defender portal.",
+              "External accounts: use guest accounts with an end date and a periodic access review (Entra access reviews or entitlement management).",
+              "Require MFA and Conditional Access for external accounts.",
+              "Guest users also need Directory Reader to assign Sentinel incidents. For an MSSP in another tenant, use a governance relationship (tab 4).",
+              "Record who the contact and owner are and until when the contract runs."
+            ],
+            "verify": "The role has a deliberate scope, the accounts have an end date and the owner is known.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          },
+          "allSources": {
+            "steps": [
+              "Open the assignments: Roles > the role > Edit > Assignments.",
+              "Decide per team which services are needed: Endpoint, Office 365, Identity, Cloud Apps, Cloud, Exposure Management, Threat Intelligence, Security for AI.",
+              "Replace 'All data sources' with the chosen services. Mind the option 'Include future data sources automatically': only turn it on if the team should also get new services.",
+              "Create one assignment per team instead of duplicating a role.",
+              "Test with a test account that the team still sees what it needs."
+            ],
+            "verify": "In the new export the roles only list the intended data sources.",
+            "src": [
+              {
+                "t": "Create custom roles in Unified RBAC",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/create-custom-rbac-roles"
+              },
+              {
+                "t": "Unified RBAC overview",
+                "u": "https://learn.microsoft.com/en-us/defender-xdr/manage-rbac"
+              }
+            ]
+          }
+        },
         "findings": {
           "sentinelInactive": {
-            "m": "The Sentinel workload is not active in Unified RBAC. Sentinel permissions and Sentinel data collections in these roles do nothing; Sentinel is still governed by Azure RBAC.",
-            "f": "Activate Sentinel per workspace (System → Permissions → Workload settings) or assign Azure roles (Sentinel Responder/Reader/Contributor)."
+            "m": "Sentinel is not yet turned on in Unified RBAC, yet {n} of {total} roles refer to it. The Sentinel parts in those roles therefore do nothing right now: Azure RBAC decides the access. Roles with Sentinel permissions (Playbooks, Automation rules, Workbooks, Integrations, Content Hub): {roles}.",
+            "f": "Choose: turn Sentinel on per workspace in Unified RBAC, or stay on Azure RBAC and remove the Sentinel parts from the roles. Open the fix plan."
           },
           "activationUnknown": {
             "m": "The export has no activation status for Sentinel, so Sentinel checks are uncertain.",
@@ -1785,6 +3053,26 @@ window.AppData = {
           "playbookOperator": {
             "m": "Playbooks (read/manage) in URBAC does not grant the right to run Sentinel Logic App playbooks. That needs the Azure role Playbook Operator on the playbook resource group, which does not (yet) exist in URBAC.",
             "f": "Assign Playbook Operator to the analyst group on the playbook RG."
+          },
+          "readerWithManage": {
+            "m": "Role {role} is named as a read or view role, but has manage, execute or approve permissions. The name gives a wrong picture of what users can do.",
+            "f": "Remove the write permissions, or rename the role so the name is correct."
+          },
+          "emailContent": {
+            "m": "Role {role} can read the content of all emails (Email & collaboration content: All Emails). That touches privacy and GDPR.",
+            "f": "Limit it to emails tied to alerts and quarantine, unless the team really needs all content."
+          },
+          "serviceAccount": {
+            "m": "Role {role} looks meant for an automation or service account (the assignment or group name suggests it). Such an account usually has no MFA or PIM, so every permission weighs more.",
+            "f": "Give minimal permissions, secure the account and check whether it is still needed."
+          },
+          "vendorExternal": {
+            "m": "Role {role} looks meant for an external party. That needs extra attention for scope, accounts and duration.",
+            "f": "Check scope, guest accounts and an end date."
+          },
+          "allSources": {
+            "m": "{n} of {total} roles apply to all data sources instead of a chosen set of services. Roles: {roles}.",
+            "f": "Check per team which services are really needed."
           }
         },
         "reasons": {
@@ -1955,6 +3243,72 @@ window.AppData = {
             "causes": [
               "Authorization is Read-only.",
               "Only an Entra role with limited rights."
+            ]
+          },
+          "emailQuarantine": {
+            "label": "Manage email in quarantine (release, delete)",
+            "urbac": [
+              "Security data basics (read)",
+              "Email & collaboration quarantine (manage)"
+            ],
+            "azure": "None.",
+            "causes": [
+              "Role lacks Email & collaboration quarantine (manage).",
+              "Defender for Office 365 is not a data source in the assignment.",
+              "Unified RBAC is not active for Email & collaboration (see Activation status in the export).",
+              "Exchange Online PowerShell and Security & Compliance PowerShell still use Exchange roles. URBAC does not apply there."
+            ]
+          },
+          "emailHunting": {
+            "label": "Hunt in email tables (e.g. EmailEvents)",
+            "urbac": [
+              "Security data basics (read)",
+              "Email & collaboration metadata (read)"
+            ],
+            "azure": "None.",
+            "causes": [
+              "Role lacks Email & collaboration metadata (read).",
+              "Defender for Office 365 is not a data source in the assignment.",
+              "Unified RBAC is not active for Email & collaboration, or the licence is not Plan 2 (trials were not supported at first)."
+            ]
+          },
+          "emailContent": {
+            "label": "View email content (preview, download)",
+            "urbac": [
+              "Security data basics (read)",
+              "Email & collaboration metadata (read)",
+              "Email & collaboration content (read)"
+            ],
+            "azure": "None.",
+            "causes": [
+              "Role lacks an Email & collaboration content (read) permission.",
+              "A preview also needs metadata (read).",
+              "Defender for Office 365 is not a data source in the assignment."
+            ]
+          },
+          "vmHandling": {
+            "label": "Vulnerabilities: manage exceptions and remediation",
+            "urbac": [
+              "Vulnerability management (read)",
+              "Exception handling (manage) and/or Remediation handling (manage)"
+            ],
+            "azure": "None.",
+            "causes": [
+              "Role lacks Exception handling (manage) or Remediation handling (manage).",
+              "The data source Defender for Endpoint & Defender Vulnerability Management is not in the assignment.",
+              "Endpoints & Vulnerability Management is not active in Unified RBAC (see Activation status in the export)."
+            ]
+          },
+          "fileCollection": {
+            "label": "Collect files and investigation package",
+            "urbac": [
+              "File collection (manage)"
+            ],
+            "azure": "None.",
+            "causes": [
+              "Role lacks File collection (manage).",
+              "The device's device group is outside the user's scope.",
+              "Only for devices in Defender for Endpoint."
             ]
           }
         }
